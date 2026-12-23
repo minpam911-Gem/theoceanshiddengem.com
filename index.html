@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>THE OCEAN'S HIDDEN GEM — Calm Digital Experiences</title>
+  <meta name="description" content="Independent digital studio crafting calm, distraction-free educational tools and serene ambient worlds for families and focused minds." />
   <style>
     :root {
       --bg-deep: #071925;
@@ -24,10 +25,66 @@
     }
     .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
     header {
-      padding: 64px 0 48px;
+      padding: 40px 0 48px;
       text-align: center;
       border-bottom: 1px solid var(--border-soft);
     }
+
+    /* Three treasures: Royal Decree (left) - brand logo (centre, biggest) - Ocean Diamond (right) */
+    .treasures {
+      display: flex; align-items: center; justify-content: center;
+      gap: clamp(10px, 4vw, 56px);
+      max-width: 1100px; margin: 0 auto 18px; padding: 0 16px;
+    }
+    .treasure {
+      background: none; border: 0; padding: 0; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      color: var(--text-muted); font: inherit; font-size: 0.78rem; letter-spacing: 0.06em;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .treasure img { display: block; height: auto; transition: transform .3s ease, opacity .15s ease; }
+    .treasure:hover img, .treasure:focus-visible img { transform: scale(1.06); }
+    .treasure.is-open img { opacity: 0; }
+    .t-side img { animation: bling 2.6s ease-in-out infinite; }
+    .t-scroll img { width: clamp(110px, 20vw, 230px); }
+    .t-diamond img { width: clamp(64px, 10vw, 120px); animation-delay: 1.3s; }
+    .t-logo img { width: clamp(180px, 34vw, 380px); animation: glow 3.4s ease-in-out infinite; }
+    .treasure .hint { opacity: .75; }
+    @keyframes bling {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 220, 140, .45)) brightness(1); }
+      50% { filter: drop-shadow(0 0 16px rgba(255, 240, 200, .9)) brightness(1.25); }
+    }
+    .t-diamond img { animation-name: blingIce; }
+    @keyframes blingIce {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(170, 225, 255, .5)) brightness(1); }
+      50% { filter: drop-shadow(0 0 18px rgba(230, 248, 255, .95)) brightness(1.3); }
+    }
+    @keyframes glow {
+      0%, 100% { filter: drop-shadow(0 0 10px rgba(77, 208, 225, .25)); }
+      50% { filter: drop-shadow(0 0 24px rgba(77, 208, 225, .55)); }
+    }
+
+    /* The reveal: the treasure itself grows out of its own spot into the big QR view */
+    .reveal {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(2, 10, 16, 0); pointer-events: none;
+      transition: background .35s ease;
+    }
+    .reveal.show { background: rgba(2, 10, 16, .72); pointer-events: auto; }
+    .reveal img {
+      position: fixed; left: 50%; top: 50%;
+      max-width: min(92vw, 900px); max-height: 82vh; width: auto; height: auto;
+      transform: translate(-50%, -50%) scale(.2); opacity: 0;
+      transition: transform .5s cubic-bezier(.2, 1.25, .4, 1), opacity .25s ease;
+      cursor: pointer;
+    }
+    .reveal.show img { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    .reveal .close-hint {
+      position: fixed; left: 0; right: 0; bottom: 4vh; text-align: center;
+      color: var(--text-muted); font-size: .85rem; opacity: 0; transition: opacity .3s .3s;
+    }
+    .reveal.show .close-hint { opacity: .8; }
+
     .badge {
       display: inline-block;
       padding: 6px 14px;
@@ -39,282 +96,124 @@
       text-transform: uppercase;
       margin-bottom: 16px;
     }
-    h1 {
-      font-size: 2.4rem;
-      letter-spacing: 0.04em;
-      margin-bottom: 14px;
-      color: #ffffff;
-    }
-    .subtitle {
-      max-width: 660px;
-      margin: 0 auto;
-      color: var(--text-muted);
-      font-size: 1.08rem;
-    }
+    h1 { font-size: 2.4rem; letter-spacing: 0.04em; margin-bottom: 14px; color: #ffffff; }
+    .subtitle { max-width: 660px; margin: 0 auto; color: var(--text-muted); font-size: 1.08rem; }
     section { padding: 48px 0; }
-    h2 {
-      font-size: 1.5rem;
-      margin-bottom: 24px;
-      color: var(--accent-aqua);
-      text-align: center;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 22px;
-    }
+    h2 { font-size: 1.5rem; margin-bottom: 24px; color: var(--accent-aqua); text-align: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; }
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border-soft);
       border-radius: 16px;
       padding: 26px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
     .card h3 { font-size: 1.25rem; margin-bottom: 10px; color: #ffffff; }
-    .tag {
-      display: inline-block;
-      font-size: 0.78rem;
-      color: var(--accent-gold);
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
+    .tag { display: inline-block; font-size: 0.78rem; color: var(--accent-gold); margin-bottom: 10px; font-weight: 600; }
     .card p { color: var(--text-muted); font-size: 0.96rem; margin-bottom: 18px; }
     .card-links a {
-      display: inline-block;
-      color: var(--accent-aqua);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-right: 16px;
+      display: inline-block; color: var(--accent-aqua); text-decoration: none;
+      font-size: 0.9rem; font-weight: 600; margin-right: 16px;
     }
     .card-links a:hover { text-decoration: underline; }
     .support-box {
       background: rgba(13, 38, 56, 0.75);
       border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 32px;
-      text-align: center;
+      border-radius: 16px; padding: 32px; text-align: center;
     }
     .support-box a { color: var(--accent-aqua); font-weight: 600; text-decoration: none; }
     footer {
       border-top: 1px solid var(--border-soft);
-      padding: 28px 0 40px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.88rem;
+      padding: 28px 0 40px; text-align: center;
+      color: var(--text-muted); font-size: 0.88rem;
     }
     footer a { color: var(--accent-aqua); text-decoration: none; margin: 0 10px; }
-  </style>
-</head>
-<body>
-  <header><img src="1797903781624_image.png" alt="OceanHiddenGem Official Logo" style="max-width: 300px; width: 78%; height: auto; display: block; margin: 0 auto 20px auto; mix-blend-mode: lighten;" />
 
-    <div class="container">
-      <span class="badge">OceanFlow Ecosystem &bull; California</span>
-      <h1>THE OCEAN'S HIDDEN GEM</h1>
-      <p class="subtitle">
-        Independent digital studio crafting calm, distraction-free educational tools and serene ambient worlds for families and focused minds.
-      </p>
-    </div>
-  </header>
+    /* Daddy 12/22 20:46: the logo's diamond spins light slowly and sparkles like a real stone under water */
+    .logo-wrap { position: relative; display: block; line-height: 0; }
+    .gem-shine { position: absolute; left: 35%; top: 26%; width: 30%; height: 24.5%; pointer-events: none; }
+    .gem-shine .halo {
+      position: absolute; left: 50%; top: 45%; width: 150%; aspect-ratio: 1; transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(255,255,255,0) 0deg, rgba(170,240,255,.55) 40deg, rgba(255,255,255,0) 80deg,
+        rgba(255,210,240,.35) 140deg, rgba(255,255,255,0) 180deg, rgba(200,255,230,.45) 230deg, rgba(255,255,255,0) 280deg,
+        rgba(230,245,255,.55) 320deg, rgba(255,255,255,0) 360deg);
+      -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%); mask: radial-gradient(circle, #000 18%, transparent 68%);
+      mix-blend-mode: screen; filter: blur(3px); animation: haloSpin 11s linear infinite;
+    }
+    .gem-shine .face {
+      position: absolute; inset: 0; overflow: hidden;
+      clip-path: polygon(24% 6%, 76% 6%, 100% 36%, 50% 100%, 0% 36%);
+    }
+    .gem-shine .face::before {  display: none;                   /* (replaced by the turning diamond) */
+      content: ""; position: absolute; left: 50%; top: 40%; width: 220%; aspect-ratio: 1; transform: translate(-50%, -50%);
+      background: conic-gradient(from 0deg, rgba(255,255,255,.0), rgba(255,255,255,.35) 30deg, rgba(255,255,255,0) 60deg,
+        rgba(255,255,255,0) 120deg, rgba(190,240,255,.30) 150deg, rgba(255,255,255,0) 180deg,
+        rgba(255,255,255,0) 240deg, rgba(255,255,255,.30) 270deg, rgba(255,255,255,0) 300deg);
+      mix-blend-mode: screen; animation: haloSpin 11s linear infinite reverse;
+    }
+    .gem-shine .face::after {                      /* glint sweeping across the stone every few seconds */
+      content: ""; position: absolute; top: -20%; bottom: -20%; width: 28%; left: -40%;
+      background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.85) 50%, rgba(255,255,255,0));
+      transform: skewX(-18deg); mix-blend-mode: screen; animation: glint 4.6s ease-in-out infinite;
+    }
+    .gem-shine .tw {
+      position: absolute; width: 16%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(.2); opacity: 0;
+      background: radial-gradient(circle, #fff 0 8%, transparent 9%),
+        linear-gradient(90deg, transparent 47%, #fff 50%, transparent 53%),
+        linear-gradient(0deg, transparent 47%, #fff 50%, transparent 53%);
+      -webkit-mask: radial-gradient(circle, #000 0 30%, transparent 70%); mask: radial-gradient(circle, #000 0 30%, transparent 70%);
+      filter: drop-shadow(0 0 4px #bff3ff); animation: twinkle 3.6s ease-in-out infinite;
+    }
+    .gem-shine .tw.a { left: 22%; top: 12%; animation-delay: .2s; }
+    .gem-shine .tw.b { left: 82%; top: 30%; animation-delay: 1.4s; }
+    .gem-shine .tw.c { left: 58%; top: 72%; animation-delay: 2.5s; }
+    .treasure.is-open .gem-shine { opacity: 0; }
+    @keyframes haloSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    @keyframes glint { 0%, 55% { left: -40%; } 85%, 100% { left: 115%; } }
+    @keyframes twinkle { 0%, 70%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(0); }
+      80% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(45deg); } }
 
-  <main class="container">
-    <section>
-      <h2>Our Applications &amp; Projects</h2>
-      <div class="grid">
-        <div class="card">
-          <div>
-           <span class="tag">Web app &bull; Works on iPhone, iPad &amp; Android</span>
- 
-            <h3>GemMath</h3>
-            <p>
-              A peaceful, ad-free math learning experience for children. Core learning lessons are 100% free forever, with an optional $9.99/year non-renewing pass to unlock deep-sea coral reef habitats.
-            </p>
-          </div>
-          <div class="card-links">
-            <a href="privacy.html">Privacy Policy (COPPA)</a>
-            <a href="#support">Support</a>
-          </div>
-        </div>
-
-        <div class="card">
-          <div>
-            <span class="tag">Windows PC</span>
-            <h3>Gem SilentWorld</h3>
-            <p>
-              A tranquil desktop companion designed for deep focus, gentle visual calm, and quiet daily reflection without intrusive notifications.
-            </p>
-          </div>
-          <div class="card-links">
-            <a href="privacy.html">Privacy Policy</a>
-            <a href="#support">Support</a>
-          </div>
-        </div>
-
-        <div class="card">
-          <div>
-            <span class="tag">Coming Soon &bull; OceanFlow Ecosystem</span>
-            <h3>TMT Coffee Corner</h3>
-            <p>
-              A cozy community and lifestyle corner by OceanFlow Ecosys—bringing warmth, simplicity, and thoughtful craft to everyday moments.
-            </p>
-          </div>
-          <div class="card-links">
-            <a href="#support">Stay Connected</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="support">
-      <div class="support-box">
-        <h2>Support &amp; Inquiries</h2>
-        <p style="color: var(--text-muted); margin-bottom: 12px;">
-          Need help with GemMath, Gem SilentWorld, or have a question for our studio? Reach us directly:
-        </p>
-        <p>
-          Email: <a href="mailto:oceanhiddengemflowcatcher@gmail.com">oceanhiddengemflowcatcher@gmail.com</a>
-        </p>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-      <p style="margin-bottom: 8px;">&copy; 2026&ndash;2027 THE OCEAN'S HIDDEN GEM. All rights reserved. Garden Grove, California.</p>
-      <div>
-        <a href="index.html">Home</a>
-        <a href="privacy.html">Privacy Policy</a>
-        <a href="mailto:oceanhiddengemflowcatcher@gmail.com">Contact</a>
-      </div>
-    </div>
-  </footer>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>THE OCEAN'S HIDDEN GEM — Calm Digital Experiences</title>
-  <style>
-    :root {
-      --bg-deep: #071925;
-      --bg-card: #0d2638;
-      --accent-aqua: #4dd0e1;
-      --accent-gold: #ffd54f;
-      --text-main: #eaf6fa;
-      --text-muted: #9ec1d1;
-      --border-soft: rgba(77, 208, 225, 0.22);
+    /* Daddy 12/22 20:49: the diamond itself turns round slowly (facets travel across a fixed outline), light flickers softly */
+    .gem-shine .spin-old {
+      position: absolute; inset: 0;
+      clip-path: polygon(24% 6%, 76% 6%, 100% 36%, 50% 100%, 0% 36%);
+      background: url(diamond_spin.png) 0 0 / 200% 100% repeat-x;
+      animation: gemTurn 12s linear infinite, gemFlicker 2.8s ease-in-out infinite;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, #05131d 0%, var(--bg-deep) 50%, #092131 100%);
-      color: var(--text-main);
-      line-height: 1.65;
-      min-height: 100vh;
+    @keyframes gemTurn { from { background-position-x: 0%; } to { background-position-x: -200%; } }
+    @keyframes gemFlicker { 0%, 100% { filter: brightness(1) saturate(1); } 30% { filter: brightness(1.25) saturate(1.1); } 55% { filter: brightness(.95); } 75% { filter: brightness(1.35) saturate(1.15); } }
+    .gem-shine .gem3d { position: absolute; left: -6%; top: -6%; width: 112%; height: 112%; }
+    .side-spin-box { display: block; position: relative; width: clamp(64px, 10vw, 120px); aspect-ratio: 1; transition: opacity .15s; }
+    .side-spin-box canvas { position: absolute; inset: -20%; width: 140%; height: 140%; }
+    .treasure.is-open .side-spin-box { opacity: 0; }
+    @media (max-width: 560px) {
+      h1 { font-size: 1.7rem; }
+      .treasure .hint { display: none; }
     }
-    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
-    header {
-      padding: 48px 0 48px;
-      text-align: center;
-      border-bottom: 1px solid var(--border-soft);
+    @media (prefers-reduced-motion: reduce) {
+      .treasure img, .reveal img, .gem-shine * { animation: none !important; transition: none !important; }
     }
-    .brand-logo {
-      max-width: 300px;
-      width: 78%;
-      height: auto;
-      display: block;
-      margin: 0 auto 20px auto;
-      mix-blend-mode: lighten;
-    }
-    .badge {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(77, 208, 225, 0.12);
-      color: var(--accent-aqua);
-      font-size: 0.85rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 16px;
-    }
-    h1 {
-      font-size: 2.4rem;
-      letter-spacing: 0.04em;
-      margin-bottom: 14px;
-      color: #ffffff;
-    }
-    .subtitle {
-      max-width: 660px;
-      margin: 0 auto;
-      color: var(--text-muted);
-      font-size: 1.08rem;
-    }
-    section { padding: 48px 0; }
-    h2 {
-      font-size: 1.5rem;
-      margin-bottom: 24px;
-      color: var(--accent-aqua);
-      text-align: center;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 22px;
-    }
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 26px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .card h3 { font-size: 1.25rem; margin-bottom: 10px; color: #ffffff; }
-    .tag {
-      display: inline-block;
-      font-size: 0.78rem;
-      color: var(--accent-gold);
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
-    .card p { color: var(--text-muted); font-size: 0.96rem; margin-bottom: 18px; }
-    .card-links a {
-      display: inline-block;
-      color: var(--accent-aqua);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-right: 16px;
-    }
-    .card-links a:hover { text-decoration: underline; }
-    .support-box {
-      background: rgba(13, 38, 56, 0.75);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 32px;
-      text-align: center;
-    }
-    .support-box a { color: var(--accent-aqua); font-weight: 600; text-decoration: none; }
-    footer {
-      border-top: 1px solid var(--border-soft);
-      padding: 28px 0 40px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.88rem;
-    }
-    footer a { color: var(--accent-aqua); text-decoration: none; margin: 0 10px; }
   </style>
 </head>
 <body>
   <header>
+    <div class="treasures">
+      <button class="treasure t-side t-scroll" type="button" data-big="scroll_open.png" data-alt="Royal Decree of the Ocean Kingdom with a QR code to open GemMath" aria-label="Open the Royal Decree of the Ocean Kingdom">
+        <img src="scroll_closed.png" alt="" />
+        <span class="hint">Royal Decree</span>
+      </button>
+      <button class="treasure t-logo" type="button" data-big="center_qr.png" data-alt="QR code to open theoceanshiddengem.com on your phone" aria-label="Show a QR code for this website">
+        <span class="logo-wrap"><img src="logo.png" alt="OceanHiddenGem Official Logo" />
+          <span class="gem-shine" aria-hidden="true"><canvas class="gem3d"></canvas><span class="face"></span><span class="tw a"></span><span class="tw b"></span><span class="tw c"></span></span></span>
+      </button>
+      <button class="treasure t-side t-diamond" type="button" data-big="diamond_qr.png" data-alt="Ocean Diamond with a QR code to open GemMath" aria-label="Open the Ocean Diamond">
+        <span class="side-spin-box"><canvas id="sideSpin"></canvas></span>
+        <span class="hint">Ocean Diamond</span>
+      </button>
+    </div>
+
     <div class="container">
-      <img src="logo.png" alt="OceanHiddenGem Official Logo" class="brand-logo" />
       <span class="badge">OceanFlow Ecosystem &bull; California</span>
       <h1>THE OCEAN'S HIDDEN GEM</h1>
       <p class="subtitle">
@@ -323,19 +222,25 @@
     </div>
   </header>
 
+  <div class="reveal" id="reveal" role="dialog" aria-modal="true" aria-label="QR code">
+    <img id="revealImg" alt="" />
+    <div class="close-hint">Tap anywhere to close</div>
+  </div>
+
   <main class="container">
     <section>
       <h2>Our Applications &amp; Projects</h2>
       <div class="grid">
         <div class="card">
           <div>
-            <span class="tag">iOS &bull; iPadOS &bull; Android</span>
+            <span class="tag">Web app &bull; Works on iPhone, iPad &amp; Android</span>
             <h3>GemMath</h3>
             <p>
               A peaceful, ad-free math learning experience for children. Core learning lessons are 100% free forever, with an optional $9.99/year non-renewing pass to unlock deep-sea coral reef habitats.
             </p>
           </div>
           <div class="card-links">
+            <a href="https://minpam911-gem.github.io/FirstHiddenOceanGem/">Open GemMath</a>
             <a href="privacy.html">Privacy Policy (COPPA)</a>
             <a href="#support">Support</a>
           </div>
@@ -360,7 +265,7 @@
             <span class="tag">Coming Soon &bull; OceanFlow Ecosystem</span>
             <h3>TMT Coffee Corner</h3>
             <p>
-              A cozy community and lifestyle corner by OceanFlow Ecosys—bringing warmth, simplicity, and thoughtful craft to everyday moments.
+              A cozy community and lifestyle corner by OceanFlow Ecosystem&mdash;bringing warmth, simplicity, and thoughtful craft to everyday moments.
             </p>
           </div>
           <div class="card-links">
@@ -393,5 +298,183 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    // Each treasure grows out of its own spot into its big QR view; tap anywhere to fold it back.
+    (function () {
+      var reveal = document.getElementById('reveal'), big = document.getElementById('revealImg'), current = null;
+      function open(btn) {
+        var r = (btn.querySelector('img') || btn.querySelector('canvas')).getBoundingClientRect();
+        big.src = btn.getAttribute('data-big');
+        big.alt = btn.getAttribute('data-alt');
+        // start the growth from the clicked treasure's centre
+        var dx = (r.left + r.width / 2) - window.innerWidth / 2, dy = (r.top + r.height / 2) - window.innerHeight / 2;
+        big.style.transition = 'none';
+        big.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(.15)';
+        void big.offsetWidth;
+        big.style.transition = '';
+        big.style.transform = '';
+        current = btn; btn.classList.add('is-open');
+        reveal.classList.add('show');
+      }
+      function close() {
+        if (!current) return;
+        var r = (current.querySelector('img') || current.querySelector('canvas')).getBoundingClientRect();
+        var dx = (r.left + r.width / 2) - window.innerWidth / 2, dy = (r.top + r.height / 2) - window.innerHeight / 2;
+        big.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(.15)';
+        reveal.classList.remove('show');
+        var c = current; current = null;
+        setTimeout(function () { c.classList.remove('is-open'); big.style.transform = ''; }, 380);
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('.treasure'), function (b) {
+        b.addEventListener('click', function () { open(b); });
+      });
+      reveal.addEventListener('click', close);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    })();
+  </script>
+
+  <script>
+    // Daddy 12/22 20:49: the logo's diamond itself turns round slowly, its facets catching and flickering the light
+    (function () {
+      var cv = document.querySelector('.gem3d'); if (!cv) return;
+      var ctx = cv.getContext('2d'), N = 8, PHI = 0.31, HC = 0.338, HP = 0.983, TR = 0.52;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var L = norm([-0.55, -0.6, -0.6]);
+      var PAL = [[22, 125, 180], [48, 175, 222], [90, 215, 242], [150, 236, 252], [210, 250, 255], [255, 255, 255]];
+      function pal(v) { v = Math.max(0, Math.min(1, v)) * (PAL.length - 1); var i = Math.min(Math.floor(v), PAL.length - 2), f = v - i, A = PAL[i], B = PAL[i + 1];
+        return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]; }
+      function norm(v) { var l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+      function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+      function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+      function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+      // brilliant-ish cut: table ring, girdle ring, culet
+      var faces = [], i;
+      function P(r, y, a) { return [r * Math.cos(a), y, r * Math.sin(a)]; }
+      for (i = 0; i < N; i++) {
+        var a0 = i / N * 2 * Math.PI, a1 = (i + 1) / N * 2 * Math.PI, am = (i + .5) / N * 2 * Math.PI;
+        faces.push([P(TR, -HC, a0), P(TR, -HC, a1), P(1, 0, a1), P(1, 0, a0)]);        // crown
+        faces.push([P(1, 0, a0), P(1, 0, a1), [0, HP, 0]]);                              // pavilion
+        faces.push([P(TR, -HC, a0), P(TR, -HC, a1), [0, -HC, 0]]);                       // table piece
+      }
+      function size() {
+        var r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+        cv.width = Math.max(2, r.width * d); cv.height = Math.max(2, r.height * d);
+      }
+      window.addEventListener('resize', size); size();
+      var sparkle = 0, sparkFace = -1;
+      function frame(t) {
+        var rr = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (Math.abs(cv.width - rr.width * dpr) > 2 || Math.abs(cv.height - rr.height * dpr) > 2) size();   // logo finished loading / resized
+        var W = cv.width, H = cv.height;
+        if (W < 8 || H < 8) { requestAnimationFrame(frame); return; }
+        // the canvas is 112% of the diamond box, offset 6% each side
+        var bw = W / 1.12, bh = H / 1.12, ox = W * 0.06 / 1.12, oy = H * 0.06 / 1.12;
+        var cx = ox + bw / 2, gy = oy + bh * 0.31, S = bw / 2;
+        var th = reduce ? 0.4 : (t / 1000) * (2 * Math.PI / 12), c = Math.cos(th), s_ = Math.sin(th), cp = Math.cos(PHI), sp = Math.sin(PHI);
+        function tf(p) { var x = p[0] * c + p[2] * s_, z = -p[0] * s_ + p[2] * c, y = p[1]; return [x, y * cp - z * sp, y * sp + z * cp]; }
+        ctx.clearRect(0, 0, W, H);
+        var list = faces.map(function (f, k) {
+          var q = f.map(tf), n = norm(cross(sub(q[1], q[0]), sub(q[2], q[0])));
+          if (n[1] * 0 + dot(n, [q[0][0], q[0][1], q[0][2]]) < 0) n = [-n[0], -n[1], -n[2]];   // outward
+          var z = q.reduce(function (m, v) { return m + v[2]; }, 0) / q.length;
+          return { q: q, n: n, z: z, k: k };
+        }).sort(function (A, B) { return B.z - A.z; });
+        if (!reduce && Math.random() < 0.06) { sparkFace = Math.floor(Math.random() * faces.length); sparkle = 1; }
+        sparkle *= 0.93;
+        list.forEach(function (F, idx) {
+          var front = F.n[2] < 0, lit = Math.max(0, -dot(F.n, L)), spec = Math.pow(Math.max(0, -dot(F.n, norm([L[0], L[1], L[2] - 1]))), 14);
+          var hue = (Math.atan2(F.n[0], F.n[1]) * 57.3 + t / 40) % 360;
+          var base = 0.15 + 0.85 * lit, fl = (F.k === sparkFace ? sparkle : 0);
+          base = Math.max(0, Math.min(1, base * (0.75 + 0.5 * ((F.k * 0.618) % 1))));
+          var w = Math.min(1, spec * 1.1 + fl), pc = pal(0.18 + base * 0.7 + w * 0.45), r = pc[0], g = pc[1], b = pc[2];   // logo's aqua-blue crystal colours
+          ctx.beginPath();
+          F.q.forEach(function (v, j) { var X = cx + v[0] * S, Y = gy + v[1] * S; j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ',' + (front ? 0.9 : 0.97) + ')';
+          ctx.fill();
+          if (front) {
+            ctx.fillStyle = 'hsla(' + hue + ',90%,70%,' + (0.05 + 0.07 * lit) + ')'; ctx.fill();   // a little rainbow fire
+            ctx.strokeStyle = 'rgba(235,250,255,' + (0.12 + 0.25 * lit) + ')'; ctx.lineWidth = Math.max(1, W / 420); ctx.stroke();
+          }
+        });
+        // Daddy 12/23: clear crystal glow from the heart of the stone
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        var cg = ctx.createRadialGradient(cx, gy + S * 0.12, 0, cx, gy + S * 0.12, S * 0.75);
+        cg.addColorStop(0, 'rgba(150,240,255,.45)'); cg.addColorStop(1, 'rgba(150,240,255,0)');
+        ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H); ctx.restore();
+        // the pearl inside the diamond, like the logo
+        var pr = bw * 0.055, px = cx, py = gy + bh * 0.07, pg = ctx.createRadialGradient(px - pr * .35, py - pr * .35, pr * .1, px, py, pr);
+        pg.addColorStop(0, 'rgba(255,255,255,.95)'); pg.addColorStop(.6, 'rgba(225,235,245,.85)'); pg.addColorStop(1, 'rgba(170,190,215,.6)');
+        ctx.beginPath(); ctx.arc(px, py, pr, 0, 7); ctx.fillStyle = pg; ctx.fill();
+        // Daddy 12/22 20:56: diamond sparkle - little 4-point stars flash on the stone
+        [[0.40, 0.18, 0], [0.64, 0.30, .37], [0.50, 0.62, .71], [0.30, 0.34, .53]].forEach(function (p) {
+          var a = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (t / 4000 + p[2]))), 6); if (a < 0.02) return;
+          var x = ox + bw * p[0], y = oy + bh * p[1], Ls = bw * 0.10 * (0.5 + a);
+          ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#fff'; ctx.shadowColor = '#bff3ff'; ctx.shadowBlur = Ls * 0.6;
+          ctx.beginPath(); ctx.moveTo(x, y - Ls); ctx.lineTo(x + Ls * .16, y); ctx.lineTo(x, y + Ls); ctx.lineTo(x - Ls * .16, y); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(x - Ls, y); ctx.lineTo(x, y - Ls * .16); ctx.lineTo(x + Ls, y); ctx.lineTo(x, y + Ls * .16); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        });
+        if (!reduce) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+  <script>
+
+  // Daddy 12/22 20:52-20:56: the little diamond turns round slowly on the spot (~12 s), logo colours, soft facet lines, sparkle
+  (function(){
+    const cv = document.getElementById('sideSpin'); if (!cv) return;
+    const ctx = cv.getContext('2d'), N = 8, PHI = 0.31, HC = 0.42, HP = 1.19, TR = 0.52;
+    const PAL = [[22, 125, 180], [48, 175, 222], [90, 215, 242], [150, 236, 252], [210, 250, 255], [255, 255, 255]];
+    const pal = (v) => { v = Math.max(0, Math.min(1, v)) * (PAL.length - 1); const i = Math.min(Math.floor(v), PAL.length - 2), f = v - i, A = PAL[i], B = PAL[i + 1];
+      return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]; };
+    const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+    const L = norm([-0.55, -0.6, -0.6]), Hh = norm([L[0], L[1], L[2] - 1]);
+    const P = (r, y, a) => [r * Math.cos(a), y, r * Math.sin(a)], faces = [];
+    for (let i = 0; i < N; i++) { const a0 = i / N * 2 * Math.PI, a1 = (i + 1) / N * 2 * Math.PI;
+      faces.push([P(TR, -HC, a0), P(TR, -HC, a1), P(1, 0, a1), P(1, 0, a0)], [P(1, 0, a0), P(1, 0, a1), [0, HP, 0]], [P(TR, -HC, a0), P(TR, -HC, a1), [0, -HC, 0]]); }
+    let spark = 0, sparkF = -1;
+    const frame = (t) => {
+      const rr = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (Math.abs(cv.width - rr.width * dpr) > 2 || Math.abs(cv.height - rr.height * dpr) > 2) { cv.width = Math.max(2, rr.width * dpr); cv.height = Math.max(2, rr.height * dpr); }
+      const W = cv.width; if (W < 8) { requestAnimationFrame(frame); return; }
+      const cx = W / 2, cy = W / 2, gy = W * 0.42, R = W * 0.30;
+      ctx.clearRect(0, 0, W, W);
+      // still halo + 8 soft rays behind (long on the 4 main directions, short on the diagonals)
+      const hg = ctx.createRadialGradient(cx, cy, 0, cx, cy, W * 0.42); hg.addColorStop(0, 'rgba(120,215,245,.45)'); hg.addColorStop(1, 'rgba(120,215,245,0)');
+      ctx.fillStyle = hg; ctx.fillRect(0, 0, W, W);
+      for (let i = 0; i < 8; i++) { const an = (i * 45 - 90) * Math.PI / 180, Lr = (i % 2 ? 0.36 : 0.49) * W, w0 = W * 0.022;
+        ctx.beginPath(); ctx.moveTo(cx - Math.sin(an) * w0, cy + Math.cos(an) * w0); ctx.lineTo(cx + Math.cos(an) * Lr, cy + Math.sin(an) * Lr); ctx.lineTo(cx + Math.sin(an) * w0, cy - Math.cos(an) * w0);
+        ctx.closePath(); ctx.fillStyle = 'rgba(200,240,255,' + (i % 2 ? .35 : .55) + ')'; ctx.fill(); }
+      const th = (t / 1000) * (2 * Math.PI / 12), c = Math.cos(th), s_ = Math.sin(th), cp = Math.cos(PHI), sp = Math.sin(PHI);
+      const tf = (p) => { const x = p[0] * c + p[2] * s_, z = -p[0] * s_ + p[2] * c, y = p[1]; return [x, y * cp - z * sp, y * sp + z * cp]; };
+      if (Math.random() < 0.06) { sparkF = Math.floor(Math.random() * faces.length); spark = 1; } spark *= 0.93;
+      faces.map((f, k) => { const q = f.map(tf), u = [q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]], v = [q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]];
+          let n = norm([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]);
+          if (n[0] * q[0][0] + n[1] * q[0][1] + n[2] * q[0][2] < 0) n = [-n[0], -n[1], -n[2]];
+          return { q, n, k, z: q.reduce((m, w) => m + w[2], 0) / q.length }; })
+        .sort((A, B) => B.z - A.z)
+        .forEach((F) => { const front = F.n[2] < 0, lit = Math.max(0, -(F.n[0] * L[0] + F.n[1] * L[1] + F.n[2] * L[2]));
+          const spec = Math.pow(Math.max(0, -(F.n[0] * Hh[0] + F.n[1] * Hh[1] + F.n[2] * Hh[2])), 14);
+          const base = (0.15 + 0.85 * lit) * (0.75 + 0.5 * ((F.k * 0.618) % 1)), w = Math.min(1, spec * 1.1 + (F.k === sparkF ? spark : 0)), col = pal(0.18 + base * 0.7 + w * 0.45);
+          ctx.beginPath(); F.q.forEach((p, j) => { const X = cx + p[0] * R, Y = gy + p[1] * R; j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.closePath();
+          ctx.fillStyle = 'rgba(' + (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0) + ',' + (front ? .9 : .97) + ')'; ctx.fill();
+          if (front) { ctx.strokeStyle = 'rgba(235,250,255,' + (0.12 + 0.25 * lit) + ')'; ctx.lineWidth = Math.max(1, W / 160); ctx.stroke(); } });
+      { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const cg = ctx.createRadialGradient(cx, gy + R * 0.12, 0, cx, gy + R * 0.12, R * 0.75); cg.addColorStop(0, 'rgba(150,240,255,.45)'); cg.addColorStop(1, 'rgba(150,240,255,0)'); ctx.fillStyle = cg; ctx.fillRect(0, 0, W, W); ctx.restore(); }   // Daddy 12/23: glow from the heart
+      const pr = R * 0.13, py = gy + R * 0.16; ctx.beginPath(); ctx.arc(cx, py, pr, 0, 7); ctx.fillStyle = 'rgba(235,242,250,.95)'; ctx.fill();
+      [[0.40, 0.33, 0], [0.62, 0.40, .37], [0.50, 0.55, .71], [0.33, 0.44, .53]].forEach((p) => {
+        const a = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (t / 4000 + p[2]))), 6); if (a < 0.02) return;
+        const x = W * p[0], y = W * p[1], Ls = W * 0.08 * (0.5 + a);
+        ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#fff'; ctx.shadowColor = '#bff3ff'; ctx.shadowBlur = Ls * 0.6;
+        ctx.beginPath(); ctx.moveTo(x, y - Ls); ctx.lineTo(x + Ls * .16, y); ctx.lineTo(x, y + Ls); ctx.lineTo(x - Ls * .16, y); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x - Ls, y); ctx.lineTo(x, y - Ls * .16); ctx.lineTo(x + Ls, y); ctx.lineTo(x, y + Ls * .16); ctx.closePath(); ctx.fill(); ctx.restore(); });
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  })();
+
+  </script>
 </body>
 </html>
