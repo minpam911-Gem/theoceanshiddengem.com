@@ -46,6 +46,10 @@
     .treasure:hover img, .treasure:focus-visible img { transform: scale(1.06); }
     .treasure.is-open img { opacity: 0; }
     .t-side img { animation: bling 2.6s ease-in-out infinite; }
+    /* Daddy 12/23 08:50: the two side treasures float gently up and down (like OceanGemMath), offbeat */
+    @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+    .t-scroll img { animation: bling 2.6s ease-in-out infinite, bob 3.2s ease-in-out infinite; }
+    .t-diamond .side-spin-box { animation: bob 3.2s ease-in-out -1.6s infinite; }
     .t-scroll img { width: clamp(110px, 20vw, 230px); }
     .t-diamond img { width: clamp(64px, 10vw, 120px); animation-delay: 1.3s; }
     .t-logo img { width: clamp(180px, 34vw, 380px); animation: glow 3.4s ease-in-out infinite; }
@@ -192,14 +196,14 @@
       .treasure .hint { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .treasure img, .reveal img { animation: none !important; transition: none !important; }
+      .reveal img { animation: none !important; transition: none !important; }   /* Daddy 12/23: treasures keep their bling, float and spin */
     }
   </style>
 </head>
 <body>
   <header>
     <div class="treasures">
-      <button class="treasure t-side t-scroll" type="button" data-big="scroll_open.png" data-alt="Royal Decree of the Ocean Kingdom with a QR code to open GemMath" aria-label="Open the Royal Decree of the Ocean Kingdom">
+      <button class="treasure t-side t-scroll" type="button" data-big="scroll_open.png" data-alt="Royal Decree of the Ocean Kingdom with a QR code to open OceanGemMath" aria-label="Open the Royal Decree of the Ocean Kingdom">
         <img src="scroll_closed.png" alt="" />
         <span class="hint">Royal Decree</span>
       </button>
@@ -207,7 +211,7 @@
         <span class="logo-wrap"><img src="logo.png" alt="OceanHiddenGem Official Logo" />
           <span class="gem-shine" aria-hidden="true"><canvas class="gem3d"></canvas><span class="face"></span><span class="tw a"></span><span class="tw b"></span><span class="tw c"></span></span></span>
       </button>
-      <button class="treasure t-side t-diamond" type="button" data-big="diamond_qr.png" data-alt="Ocean Diamond with a QR code to open GemMath" aria-label="Open the Ocean Diamond">
+      <button class="treasure t-side t-diamond" type="button" data-big="diamond_qr.png" data-alt="Ocean Diamond with a QR code to open OceanGemMath" aria-label="Open the Ocean Diamond">
         <span class="side-spin-box"><canvas id="sideSpin"></canvas></span>
         <span class="hint">Ocean Diamond</span>
       </button>
@@ -234,13 +238,13 @@
         <div class="card">
           <div>
             <span class="tag">Web app &bull; Works on iPhone, iPad &amp; Android</span>
-            <h3>GemMath</h3>
+            <h3>OceanGemMath</h3>
             <p>
               A peaceful, ad-free math learning experience for children. Core learning lessons are 100% free forever, with an optional $9.99/year non-renewing pass to unlock deep-sea coral reef habitats.
             </p>
           </div>
           <div class="card-links">
-            <a href="https://minpam911-gem.github.io/FirstHiddenOceanGem/">Open GemMath</a>
+            <a href="https://minpam911-gem.github.io/FirstHiddenOceanGem/">Open OceanGemMath</a>
             <a href="privacy.html">Privacy Policy (COPPA)</a>
             <a href="#support">Support</a>
           </div>
@@ -249,7 +253,7 @@
         <div class="card">
           <div>
             <span class="tag">Windows PC</span>
-            <h3>Gem SilentWorld</h3>
+            <h3>GemSilentWorld</h3>
             <p>
               A tranquil desktop companion designed for deep focus, gentle visual calm, and quiet daily reflection without intrusive notifications.
             </p>
@@ -279,7 +283,7 @@
       <div class="support-box">
         <h2>Support &amp; Inquiries</h2>
         <p style="color: var(--text-muted); margin-bottom: 12px;">
-          Need help with GemMath, Gem SilentWorld, or have a question for our studio? Reach us directly:
+          Need help with OceanGemMath, GemSilentWorld, or have a question for our studio? Reach us directly:
         </p>
         <p>
           Email: <a href="mailto:oceanhiddengemflowcatcher@gmail.com">oceanhiddengemflowcatcher@gmail.com</a>
