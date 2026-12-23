@@ -120,6 +120,10 @@
       font-size: 0.9rem; font-weight: 600; margin-right: 16px;
     }
     .card-links a:hover { text-decoration: underline; }
+    /* Daddy 12/23 10:12: English / Tiếng Việt switch */
+    .lang-switch { position: fixed; top: 12px; right: 12px; z-index: 60; display: flex; border: 1px solid var(--border-soft); border-radius: 999px; overflow: hidden; background: rgba(6, 22, 34, .8); backdrop-filter: blur(6px); }
+    .lang-switch button { font: inherit; font-size: .82rem; font-weight: 700; letter-spacing: .04em; padding: 6px 12px; border: 0; background: none; color: var(--text-muted); cursor: pointer; }
+    .lang-switch button[aria-pressed="true"] { background: rgba(77, 208, 225, .22); color: #fff; }
     /* Daddy 12/23 09:13: Ocean Math mini lessons - short quiet clips for little learners */
     .lessons-sub { text-align: center; color: var(--text-muted); margin: -12px auto 24px; max-width: 640px; font-size: 0.95rem; }
     .card.lesson { padding: 16px; justify-content: flex-start; }
@@ -206,11 +210,12 @@
   </style>
 </head>
 <body>
+  <div class="lang-switch" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="vi">VI</button></div>
   <header>
     <div class="treasures">
       <button class="treasure t-side t-scroll" type="button" data-big="scroll_open.png" data-alt="Royal Decree of the Ocean Kingdom with a QR code to open OceanGemMath" aria-label="Open the Royal Decree of the Ocean Kingdom">
         <img src="scroll_closed.png" alt="" />
-        <span class="hint">Royal Decree</span>
+        <span class="hint" data-vi="Thánh Chỉ">Royal Decree</span>
       </button>
       <button class="treasure t-logo" type="button" data-big="center_qr.png" data-alt="QR code to open theoceanshiddengem.com on your phone" aria-label="Show a QR code for this website">
         <span class="logo-wrap"><img src="logo.png" alt="OceanHiddenGem Official Logo" />
@@ -218,14 +223,14 @@
       </button>
       <button class="treasure t-side t-diamond" type="button" data-big="diamond_qr.png" data-alt="Ocean Diamond with a QR code to open OceanGemMath" aria-label="Open the Ocean Diamond">
         <span class="side-spin-box"><canvas id="sideSpin"></canvas></span>
-        <span class="hint">Ocean Diamond</span>
+        <span class="hint" data-vi="Kim Cương Đại Dương">Ocean Diamond</span>
       </button>
     </div>
 
     <div class="container">
-      <span class="badge">OceanFlow Ecosystem &bull; California</span>
+      <span class="badge" data-vi="Hệ sinh thái OceanFlow &amp;bull; California">OceanFlow Ecosystem &bull; California</span>
       <h1>THE OCEAN'S HIDDEN GEM</h1>
-      <p class="subtitle">
+      <p class="subtitle" data-vi="Studio số độc lập, tạo ra những công cụ học tập yên bình, không gây xao nhãng, và những thế giới thư giãn nhẹ nhàng cho gia đình và người cần tập trung.">
         Independent digital studio crafting calm, distraction-free educational tools and serene ambient worlds for families and focused minds.
       </p>
     </div>
@@ -233,60 +238,60 @@
 
   <div class="reveal" id="reveal" role="dialog" aria-modal="true" aria-label="QR code">
     <img id="revealImg" alt="" />
-    <div class="close-hint">Tap anywhere to close</div>
+    <div class="close-hint" data-vi="Chạm bất kỳ đâu để đóng">Tap anywhere to close</div>
   </div>
 
   <main class="container">
     <section>
-      <h2>Our Applications &amp; Projects</h2>
+      <h2 data-vi="Ứng dụng &amp;amp; Dự án">Our Applications &amp; Projects</h2>
       <div class="grid">
         <div class="card">
           <div>
             <span class="tag">Web app &bull; iPhone, iPad, Android, PC &amp; Mac</span>
             <h3>OceanGemMath</h3>
-            <p>
+            <p data-vi="Ứng dụng học toán yên bình, không quảng cáo dành cho các bé. Bài học toán cốt lõi miễn phí mãi mãi; có thêm gói tùy chọn $9.99/năm, không tự gia hạn, để mở khóa các rạn san hô dưới biển sâu.">
               A peaceful, ad-free math learning experience for children. Core learning lessons are 100% free forever, with an optional $9.99/year non-renewing pass to unlock deep-sea coral reef habitats.
             </p>
           </div>
           <div class="card-links">
-            <a href="https://minpam911-gem.github.io/FirstHiddenOceanGem/">Open OceanGemMath</a>
-            <a href="privacy.html">Privacy Policy (COPPA)</a>
-            <a href="#support">Support</a>
+            <a href="https://minpam911-gem.github.io/FirstHiddenOceanGem/" data-vi="Mở OceanGemMath">Open OceanGemMath</a>
+            <a href="privacy.html" data-vi="Chính sách quyền riêng tư (COPPA)">Privacy Policy (COPPA)</a>
+            <a href="#support" data-vi="Hỗ trợ">Support</a>
           </div>
         </div>
 
         <div class="card">
           <div>
-            <span class="tag">Windows PC &bull; Mac coming soon</span>
+            <span class="tag" data-vi="Windows PC &bull; Mac sắp có">Windows PC &bull; Mac coming soon</span>
             <h3>GemSilentWorld</h3>
-            <p>
+            <p data-vi="Người bạn nhỏ trên màn hình máy tính, giúp bạn tập trung, dịu mắt và thư thái mỗi ngày, không làm phiền bằng thông báo.">
               A tranquil desktop companion designed for deep focus, gentle visual calm, and quiet daily reflection without intrusive notifications.
             </p>
           </div>
           <div class="card-links">
-            <a href="privacy.html">Privacy Policy</a>
-            <a href="#support">Support</a>
+            <a href="privacy.html" data-vi="Chính sách quyền riêng tư">Privacy Policy</a>
+            <a href="#support" data-vi="Hỗ trợ">Support</a>
           </div>
         </div>
 
         <div class="card">
           <div>
-            <span class="tag">Coming Soon &bull; OceanFlow Ecosystem</span>
+            <span class="tag" data-vi="Sắp ra mắt &amp;bull; Hệ sinh thái OceanFlow">Coming Soon &bull; OceanFlow Ecosystem</span>
             <h3>TMT Coffee Corner</h3>
-            <p>
+            <p data-vi="Góc cộng đồng và phong cách sống ấm cúng của OceanFlow &mdash; mang sự ấm áp, giản dị và tinh tế vào từng khoảnh khắc mỗi ngày.">
               A cozy community and lifestyle corner by OceanFlow Ecosystem&mdash;bringing warmth, simplicity, and thoughtful craft to everyday moments.
             </p>
           </div>
           <div class="card-links">
-            <a href="#support">Stay Connected</a>
+            <a href="#support" data-vi="Giữ liên lạc">Stay Connected</a>
           </div>
         </div>
       </div>
     </section>
 
     <section id="lessons">
-      <h2>Ocean Math Mini Lessons</h2>
-      <p class="lessons-sub">Short, quiet clips for little learners &mdash; Gem counts with sea treasures.<br>Clip ngắn dạy bé tính nhẩm bằng báu vật đại dương.</p>
+      <h2 data-vi="Bài Học Toán Mini Dưới Biển">Ocean Math Mini Lessons</h2>
+      <p class="lessons-sub" data-vi="Clip ngắn, nhẹ nhàng dạy bé tính nhẩm &mdash; Gem đếm cùng báu vật đại dương.">Short, quiet clips for little learners &mdash; Gem counts with sea treasures.</p>
       <div class="grid">
         <div class="card lesson">
           <video controls playsinline preload="none" poster="https://minpam911-gem.github.io/FirstHiddenOceanGem/clips/clip1.jpg" src="https://minpam911-gem.github.io/FirstHiddenOceanGem/clips/clip1_2plus3.mp4"></video>
@@ -333,8 +338,8 @@
 
     <section id="support">
       <div class="support-box">
-        <h2>Support &amp; Inquiries</h2>
-        <p style="color: var(--text-muted); margin-bottom: 12px;">
+        <h2 data-vi="Hỗ trợ &amp;amp; Liên hệ">Support &amp; Inquiries</h2>
+        <p style="color: var(--text-muted); margin-bottom: 12px;" data-vi="Cần hỗ trợ về OceanGemMath, GemSilentWorld, hay muốn hỏi studio? Liên hệ trực tiếp với chúng tôi:">
           Need help with OceanGemMath, GemSilentWorld, or have a question for our studio? Reach us directly:
         </p>
         <p>
@@ -346,11 +351,11 @@
 
   <footer>
     <div class="container">
-      <p style="margin-bottom: 8px;">&copy; 2026&ndash;2027 THE OCEAN'S HIDDEN GEM. All rights reserved. Garden Grove, California.</p>
+      <p style="margin-bottom: 8px;" data-vi="&amp;copy; 2026&amp;ndash;2027 THE OCEAN&#x27;S HIDDEN GEM. Đã đăng ký bản quyền. Garden Grove, California.">&copy; 2026&ndash;2027 THE OCEAN'S HIDDEN GEM. All rights reserved. Garden Grove, California.</p>
       <div>
-        <a href="index.html">Home</a>
-        <a href="privacy.html">Privacy Policy</a>
-        <a href="mailto:oceanhiddengemflowcatcher@gmail.com">Contact</a>
+        <a href="index.html" data-vi="Trang chủ">Home</a>
+        <a href="privacy.html" data-vi="Chính sách quyền riêng tư">Privacy Policy</a>
+        <a href="mailto:oceanhiddengemflowcatcher@gmail.com" data-vi="Liên hệ">Contact</a>
       </div>
     </div>
   </footer>
@@ -531,6 +536,23 @@
     requestAnimationFrame(frame);
   })();
 
+  </script>
+  <script>
+    // Daddy 12/23 10:12: whole page in English or Tiếng Việt (remembers the choice on this device)
+    (function () {
+      var els = document.querySelectorAll('[data-vi]');
+      Array.prototype.forEach.call(els, function (e) { e.setAttribute('data-en', e.innerHTML); });
+      function setLang(l) {
+        Array.prototype.forEach.call(els, function (e) { e.innerHTML = e.getAttribute(l === 'vi' ? 'data-vi' : 'data-en'); });
+        document.documentElement.lang = l;
+        Array.prototype.forEach.call(document.querySelectorAll('.lang-switch button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === l ? 'true' : 'false'); });
+        try { localStorage.setItem('ohg_lang', l); } catch (e) {}
+      }
+      var start = 'en';
+      try { start = localStorage.getItem('ohg_lang') || ((navigator.language || '').toLowerCase().indexOf('vi') === 0 ? 'vi' : 'en'); } catch (e) {}
+      Array.prototype.forEach.call(document.querySelectorAll('.lang-switch button'), function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); }); });
+      setLang(start);
+    })();
   </script>
 </body>
 </html>
