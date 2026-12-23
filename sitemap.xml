@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://theoceanshiddengem.com/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://theoceanshiddengem.com/clips/clip1.jpg</video:thumbnail_loc>
+      <video:title>Ocean Math Mini Lesson: 2 + 3 = 5</video:title>
+      <video:description>Gem gathers sea treasures to show 2 + 3 = 5. A quiet Pre-K math clip.</video:description>
+      <video:content_loc>https://theoceanshiddengem.com/clips/clip1_2plus3.mp4</video:content_loc>
+      <video:duration>20</video:duration>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://theoceanshiddengem.com/clips/clip2.jpg</video:thumbnail_loc>
+      <video:title>Ocean Math Mini Lesson: 8 + 2 = 10</video:title>
+      <video:description>Shells make 10: Gem shows 8 + 2 = 10. A quiet K to Grade 1 math clip.</video:description>
+      <video:content_loc>https://theoceanshiddengem.com/clips/clip2_8plus2.mp4</video:content_loc>
+      <video:duration>20</video:duration>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://theoceanshiddengem.com/clips/clip3.jpg</video:thumbnail_loc>
+      <video:title>Ocean Math Mini Lesson: 6 - 2 = 4</video:title>
+      <video:description>A wave takes some away: Gem shows 6 - 2 = 4. A quiet K to Grade 1 math clip.</video:description>
+      <video:content_loc>https://theoceanshiddengem.com/clips/clip3_6minus2.mp4</video:content_loc>
+      <video:duration>22</video:duration>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://theoceanshiddengem.com/clips/clip4.jpg</video:thumbnail_loc>
+      <video:title>Ocean Math Mini Lesson: 5 + 4 = 9</video:title>
+      <video:description>Crabs walk onto the beach: Gem shows 5 + 4 = 9. A quiet K to Grade 1 math clip.</video:description>
+      <video:content_loc>https://theoceanshiddengem.com/clips/clip4_5plus4.mp4</video:content_loc>
+      <video:duration>23</video:duration>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://theoceanshiddengem.com/clips/clip5.jpg</video:thumbnail_loc>
+      <video:title>Ocean Math Mini Lesson: 10 - 3 = 7</video:title>
+      <video:description>Clownfish swim home: Gem shows 10 - 3 = 7. A quiet K to Grade 1 math clip.</video:description>
+      <video:content_loc>https://theoceanshiddengem.com/clips/clip5_10minus3.mp4</video:content_loc>
+      <video:duration>22</video:duration>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://theoceanshiddengem.com/clips/clip6.jpg</video:thumbnail_loc>
+      <video:title>Ocean Math Mini Lesson: 2 + 2 + 2 = 6</video:title>
+      <video:description>Counting crab claws by twos: Gem shows 2 + 2 + 2 = 6. A quiet Grade 1 math clip.</video:description>
+      <video:content_loc>https://theoceanshiddengem.com/clips/clip6_2plus2plus2.mp4</video:content_loc>
+      <video:duration>22</video:duration>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://theoceanshiddengem.com/clips/clip7.jpg</video:thumbnail_loc>
+      <video:title>Ocean Math Mini Lesson: 9 - 4 = 5</video:title>
+      <video:description>Starfish hide in the sand: Gem shows 9 - 4 = 5. A quiet K to Grade 1 math clip.</video:description>
+      <video:content_loc>https://theoceanshiddengem.com/clips/clip7_9minus4.mp4</video:content_loc>
+      <video:duration>22</video:duration>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://theoceanshiddengem.com/clips/clip8.jpg</video:thumbnail_loc>
+      <video:title>Ocean Math Mini Lesson: 5 + 5 = 10</video:title>
+      <video:description>Counting starfish arms: Gem shows 5 + 5 = 10. A quiet K to Grade 1 math clip.</video:description>
+      <video:content_loc>https://theoceanshiddengem.com/clips/clip8_5plus5.mp4</video:content_loc>
+      <video:duration>22</video:duration>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://theoceanshiddengem.com/privacy.html</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://theoceanshiddengem.com/terms.html</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://theoceanshiddengem.com/refund.html</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+</urlset>
