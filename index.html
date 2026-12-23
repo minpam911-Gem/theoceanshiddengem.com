@@ -383,7 +383,7 @@ body:has(#ogCard.show) #ogDia { opacity: 0; transition: opacity .1s; }  /* Daddy
   (() => {
     const cv = document.getElementById('ogSpin'); if (!cv) return;
     const ctx = cv.getContext('2d'), N = 8, PHI = 0.31, HC = 0.42, HP = 1.19, TR = 0.52;
-    const PAL = [[22, 125, 180], [48, 175, 222], [90, 215, 242], [150, 236, 252], [210, 250, 255], [255, 255, 255]];
+    const PAL = [[6, 52, 98], [18, 110, 170], [56, 186, 234], [140, 232, 252], [222, 251, 255], [255, 255, 255]];
     const pal = (v) => { v = Math.max(0, Math.min(1, v)) * (PAL.length - 1); const i = Math.min(Math.floor(v), PAL.length - 2), f = v - i, A = PAL[i], B = PAL[i + 1];
       return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]; };
     const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
@@ -414,11 +414,11 @@ body:has(#ogCard.show) #ogDia { opacity: 0; transition: opacity .1s; }  /* Daddy
         .sort((A, B) => B.z - A.z)
         .forEach((F) => { const front = F.n[2] < 0, lit = Math.max(0, -(F.n[0] * L[0] + F.n[1] * L[1] + F.n[2] * L[2]));
           const spec = Math.pow(Math.max(0, -(F.n[0] * Hh[0] + F.n[1] * Hh[1] + F.n[2] * Hh[2])), 14);
-          const base = (0.15 + 0.85 * lit) * (0.75 + 0.5 * ((F.k * 0.618) % 1)), w = Math.min(1, spec * 1.1 + (F.k === sparkF ? spark : 0)), col = pal(0.18 + base * 0.7 + w * 0.45);
+          const base = (0.15 + 0.85 * lit) * (0.75 + 0.5 * ((F.k * 0.618) % 1)), w = Math.min(1, spec * 1.1 + (F.k === sparkF ? spark : 0)), col = pal(0.16 + base * 0.74 + w * 0.6);
           ctx.beginPath(); F.q.forEach((p, j) => { const X = cx + p[0] * R, Y = gy + p[1] * R; j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.closePath();
-          ctx.fillStyle = 'rgba(' + (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0) + ',' + (front ? .9 : .97) + ')'; ctx.fill();
-          if (front) { ctx.strokeStyle = 'rgba(235,250,255,' + (0.12 + 0.25 * lit) + ')'; ctx.lineWidth = Math.max(1, W / 160); ctx.stroke(); } });
-      { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const cg = ctx.createRadialGradient(cx, gy + R * 0.12, 0, cx, gy + R * 0.12, R * 0.75); cg.addColorStop(0, 'rgba(150,240,255,.45)'); cg.addColorStop(1, 'rgba(150,240,255,0)'); ctx.fillStyle = cg; ctx.fillRect(0, 0, W, W); ctx.restore(); }   // Daddy 12/23: glow from the heart
+          ctx.fillStyle = 'rgba(' + (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0) + ',' + (front ? .86 : .97) + ')'; ctx.fill();
+          if (front) { ctx.strokeStyle = 'rgba(242,253,255,' + (0.30 + 0.45 * lit) + ')'; ctx.lineWidth = Math.max(1, W / 130); ctx.stroke(); } });
+      { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const cg = ctx.createRadialGradient(cx, gy + R * 0.12, 0, cx, gy + R * 0.12, R * 0.75); cg.addColorStop(0, 'rgba(160,244,255,.30)'); cg.addColorStop(1, 'rgba(150,240,255,0)'); ctx.fillStyle = cg; ctx.fillRect(0, 0, W, W); ctx.restore(); }   // Daddy 12/23: glow from the heart
       const pr = R * 0.13, py = gy + R * 0.16; ctx.beginPath(); ctx.arc(cx, py, pr, 0, 7); ctx.fillStyle = 'rgba(235,242,250,.95)'; ctx.fill();
       [[0.40, 0.33, 0], [0.62, 0.40, .37], [0.50, 0.55, .71], [0.33, 0.44, .53]].forEach((p) => {
         const a = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (t / 4000 + p[2]))), 6); if (a < 0.02) return;
