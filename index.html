@@ -380,6 +380,20 @@
     .try-keys button.ok { background: #4dd0e1; color: #02101c; font-weight: 700; }
     .try-count { font-size: .85rem; color: var(--text-muted); margin-top: 12px; }
     .try-done a { display: inline-block; margin-top: 10px; background: #4dd0e1; color: #02101c; padding: 8px 16px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+    .try-card { position: relative; }
+    .try-gem { position: absolute; top: 80px; right: 10px; width: clamp(84px, 24vw, 118px); pointer-events: none; }
+    .try-gem img { width: 100%; display: block; animation: gemBreath 4s ease-in-out infinite; }
+    .try-gem .z { position: absolute; left: 50%; bottom: 62%; font-weight: 700; color: #bfefff; opacity: 0; text-shadow: 0 0 6px rgba(127,227,242,.7); animation: zFloat 3.6s ease-in infinite; }
+    .try-gem .z.z2 { animation-delay: 1.2s; font-size: 1.1rem; } .try-gem .z.z3 { animation-delay: 2.4s; font-size: 1.4rem; }
+    .try-gem .z.z1 { font-size: .8rem; }
+    .try-gem .bub { position: absolute; left: 38%; bottom: 55%; width: 7px; height: 7px; border-radius: 50%; border: 1px solid rgba(191,239,255,.7); opacity: 0; animation: bubUp 4.2s ease-in infinite; }
+    .try-gem .bub.b2 { left: 58%; width: 5px; height: 5px; animation-delay: 1.6s; } .try-gem .bub.b3 { left: 46%; width: 9px; height: 9px; animation-delay: 2.9s; }
+    @keyframes zFloat { 0% { transform: translate(0,0) scale(.7); opacity: 0; } 15% { opacity: .95; } 100% { transform: translate(26px,-70px) scale(1.15); opacity: 0; } }
+    @keyframes bubUp { 0% { transform: translate(0,0); opacity: 0; } 15% { opacity: .8; } 100% { transform: translate(-8px,-80px); opacity: 0; } }
+    @keyframes gemBreath { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+    .try-gem-note { font-size: .78rem; color: var(--text-muted); opacity: .8; margin-top: 6px; }
+    @media (max-width: 600px) { .try-gem { top: 118px; right: 4px; } }
+    @media (prefers-reduced-motion: reduce) { .try-gem img, .try-gem .z, .try-gem .bub { animation: none; } }
   </style>
 </head>
 <body>
@@ -472,6 +486,7 @@
           <button type="button" data-m="hard" aria-pressed="false" data-vi="Toán 3">Math 3</button>
           <button type="button" data-m="times" aria-pressed="false" data-vi="Toán ×">Math ×</button>
         </div>
+        <div class="try-gem" aria-hidden="true"><span class="bub b1"></span><span class="bub b2"></span><span class="bub b3"></span><span class="z z1">z</span><span class="z z2">z</span><span class="z z3">Z</span><img src="gem_sleep.png" alt="" /></div>
         <div id="tryPlay">
           <div class="try-prob" aria-live="polite"><div id="tryA">0</div><div><span class="op" id="tryOp">+</span><span id="tryB">0</span></div><div class="line"></div><div class="ans" id="tryAns">?</div></div>
           <div class="try-msg" id="tryMsg"></div>
@@ -484,6 +499,7 @@
         </div>
         <div class="try-done" id="tryDone" hidden></div>
         <div class="try-count" id="tryCount"></div>
+        <div class="try-gem-note" data-vi="Gem đang ngủ... Bản đầy đủ: bé làm đúng là Gem thức dậy chơi cùng!">Gem is sleeping... In the full app, right answers wake Gem up to play!</div>
       </div>
     </section>
 
