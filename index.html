@@ -179,7 +179,7 @@
     /* Three treasures: Royal Decree (left) - brand logo (centre, biggest) - Ocean Diamond (right) */
     .treasures {
       display: flex; align-items: center; justify-content: center;
-      gap: clamp(10px, 4vw, 56px);
+      gap: clamp(24px, 10vw, 160px);
       max-width: 1100px; margin: 0 auto 18px; padding: 0 16px;
     }
     .treasure {
@@ -196,8 +196,10 @@
     @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
     .t-scroll img { animation: bling 2.6s ease-in-out infinite, bob 3.2s ease-in-out infinite; }
     .t-diamond .side-spin-box { animation: bob 3.2s ease-in-out -1.6s infinite; }
-    .t-scroll img { width: clamp(110px, 20vw, 230px); }
-    .t-diamond img { width: clamp(64px, 10vw, 120px); animation-delay: 1.3s; }
+    .t-scroll img { width: clamp(90px, 15vw, 175px); }
+    .t-side { position: relative; top: calc(-1 * clamp(8px, 2.6vw, 36px)); }
+    @media (max-width: 600px) { .treasures { gap: 12px; } }
+    .t-diamond img { width: clamp(52px, 8vw, 92px); animation-delay: 1.3s; }
     .t-logo img { width: clamp(160px, 28vw, 320px); animation: glow 3.4s ease-in-out infinite; }
     .treasure .hint { opacity: .75; }
     @keyframes bling {
@@ -351,7 +353,7 @@
     @keyframes gemTurn { from { background-position-x: 0%; } to { background-position-x: -200%; } }
     @keyframes gemFlicker { 0%, 100% { filter: brightness(1) saturate(1); } 30% { filter: brightness(1.25) saturate(1.1); } 55% { filter: brightness(.95); } 75% { filter: brightness(1.35) saturate(1.15); } }
     .gem-shine .gem3d { position: absolute; left: -6%; top: -6%; width: 112%; height: 112%; }
-    .side-spin-box { display: block; position: relative; width: clamp(64px, 10vw, 120px); aspect-ratio: 1; transition: opacity .15s; }
+    .side-spin-box { display: block; position: relative; width: clamp(52px, 8vw, 92px); aspect-ratio: 1; transition: opacity .15s; }
     .side-spin-box canvas { position: absolute; inset: -20%; width: 140%; height: 140%; }
     .treasure.is-open .side-spin-box { opacity: 0; }
     @media (max-width: 560px) {
