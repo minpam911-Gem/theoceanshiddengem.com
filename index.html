@@ -413,6 +413,15 @@
     .tre small { display: block; color: var(--text-muted); font-size: .72rem; margin-top: 2px; }
     .tre.wide { grid-column: 1 / -1; }
     .tre.wide .pic { height: 96px; } .tre.wide .pic img { max-height: 96px; }
+    /* Daddy 12/24: play badge on every lesson clip + call-to-action under the lessons */
+    .vwrap { position: relative; display: block; }
+    .vwrap .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-60%); width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(4,20,30,.55); color: #fff; font-size: 1.6rem; cursor: pointer; backdrop-filter: blur(3px); padding-left: 5px; }
+    .vwrap .play:hover { background: rgba(77,208,225,.55); }
+    .vwrap.playing .play { display: none; }
+    .lessons-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+    .lessons-cta a { padding: 12px 20px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+    .lessons-cta a.main { background: #4dd0e1; color: #02101c; }
+    .lessons-cta a.alt { border: 1px solid rgba(77,208,225,.6); color: #cfeef6; }
   </style>
 </head>
 <body>
@@ -547,7 +556,7 @@
         </div>
         <div class="try-done" id="tryDone" hidden></div>
         <div class="try-count" id="tryCount"></div>
-        <div class="try-gem-note" data-vi="Gem đang ngủ... Bản đầy đủ: bé làm đúng là Gem thức dậy chơi cùng!">Gem is sleeping... In the full app, right answers wake Gem up to play!</div>
+        <div class="try-gem-note" data-vi="Gem đang ngủ... Trong app, đăng ký gói năm thì bé làm đúng là Gem thức dậy và tặng quà!">Gem is sleeping... In the app, with a yearly plan, right answers wake Gem up and earn treasures!</div>
       </div>
     </section>
 
@@ -595,6 +604,10 @@
           <h3>5 + 5 = 10</h3>
           <span class="tag">K &ndash; Grade 1 &bull; Đếm cánh sao biển &bull; Count the arms</span>
         </div>
+      </div>
+      <div class="lessons-cta">
+        <a class="main" href="https://minpam911-gem.github.io/FirstHiddenOceanGem/" data-vi="Học toán miễn phí với OceanGemMath">Learn math free with OceanGemMath</a>
+        <a class="alt" href="#try" data-vi="Cho bé làm thử ngay tại đây">Try a few problems right here</a>
       </div>
     </section>
 
@@ -838,8 +851,8 @@
         $('tryCount').textContent = T('Today: ' + done + ' / ' + LIMIT + ' free problems', 'Hôm nay: ' + done + ' / ' + LIMIT + ' bài miễn phí');
         if (done >= LIMIT) {
           $('tryPlay').hidden = true; var e = $('tryDone'); e.hidden = false;
-          e.innerHTML = T('<p>That\u2019s 10 for today. See you tomorrow!</p><p>Want more? The full OceanGemMath has unlimited practice with Gem.</p>',
-                          '<p>Hôm nay bé làm đủ 10 bài rồi. Mai gặp lại nhé!</p><p>Muốn làm thêm? Bản đầy đủ OceanGemMath cho bé học không giới hạn cùng Gem.</p>')
+          e.innerHTML = T('<p>That\u2019s 10 for today. See you tomorrow!</p><p>Want more? Math practice in the OceanGemMath app is free.</p>',
+                          '<p>Hôm nay bé làm đủ 10 bài rồi. Mai gặp lại nhé!</p><p>Muốn làm thêm? Học toán trong app OceanGemMath miễn phí.</p>')
             + '<a href="https://minpam911-gem.github.io/FirstHiddenOceanGem/">' + T('Open OceanGemMath', 'Mở OceanGemMath') + '</a>';
         }
       }
@@ -909,6 +922,18 @@
       document.getElementById('menuClose').addEventListener('click', function () { set(false); });
       Array.prototype.forEach.call(p.querySelectorAll('a'), function (a) { a.addEventListener('click', function () { set(false); }); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+    })();
+  </script>
+  <script>
+    (function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.card.lesson video'), function (v) {
+        var w = document.createElement('span'); w.className = 'vwrap'; v.parentNode.insertBefore(w, v); w.appendChild(v);
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'play'; b.setAttribute('aria-label', 'Play'); b.innerHTML = '&#9654;'; w.appendChild(b);
+        b.addEventListener('click', function () { v.play(); });
+        v.addEventListener('play', function () { w.classList.add('playing'); });
+        v.addEventListener('pause', function () { w.classList.remove('playing'); });
+        v.addEventListener('ended', function () { w.classList.remove('playing'); });
+      });
     })();
   </script>
 </body>
