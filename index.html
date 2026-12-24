@@ -361,6 +361,22 @@
     @media (prefers-reduced-motion: reduce) {
       .reveal img { animation: none !important; transition: none !important; }   /* Daddy 12/23: treasures keep their bling, float and spin */
     }
+    /* Daddy 12/23 23:23: free try on the website - math only, no Gem wake-up, no rewards, 10 a day */
+    .try-card { max-width: 440px; margin: 0 auto; background: rgba(10,40,56,0.55); border: 1px solid rgba(77,208,225,0.25); border-radius: 18px; padding: 20px 18px; text-align: center; }
+    .try-modes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .try-modes button { background: rgba(77,208,225,0.12); color: #cfeef6; border: 1px solid rgba(77,208,225,0.35); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .9rem; cursor: pointer; }
+    .try-modes button[aria-pressed="true"] { background: #4dd0e1; color: #02101c; font-weight: 600; }
+    .try-prob { display: inline-block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 2.6rem; line-height: 1.15; text-align: right; color: #eaf8fc; margin: 4px 0 6px; }
+    .try-prob .op { color: #f4e2a8; padding-right: .3em; }
+    .try-prob .line { border-top: 3px solid #cfeef6; margin: 4px 0; }
+    .try-prob .ans { color: #7fe3f2; min-height: 1.15em; }
+    .try-prob .ans.right { color: #8ef0a8; } .try-prob .ans.wrong { color: #ff9d9d; }
+    .try-msg { min-height: 1.5em; color: var(--text-muted); margin: 4px 0 12px; }
+    .try-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 280px; margin: 0 auto; }
+    .try-keys button { font: inherit; font-size: 1.4rem; padding: 10px 0; border-radius: 12px; border: 1px solid rgba(77,208,225,0.3); background: rgba(255,255,255,0.06); color: #eaf8fc; cursor: pointer; }
+    .try-keys button.ok { background: #4dd0e1; color: #02101c; font-weight: 700; }
+    .try-count { font-size: .85rem; color: var(--text-muted); margin-top: 12px; }
+    .try-done a { display: inline-block; margin-top: 10px; background: #4dd0e1; color: #02101c; padding: 8px 16px; border-radius: 999px; font-weight: 600; text-decoration: none; }
   </style>
 </head>
 <body>
@@ -439,6 +455,31 @@
             <a href="#support" data-vi="Giữ liên lạc">Stay Connected</a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section id="try">
+      <h2 data-vi="Làm Thử OceanGemMath">Try OceanGemMath</h2>
+      <p class="lessons-sub" data-vi="Mỗi ngày bé được làm thử 10 bài miễn phí ngay tại đây.">Little learners can try 10 free problems here every day.</p>
+      <div class="try-card" id="tryCard">
+        <div class="try-modes" role="group" aria-label="Level">
+          <button type="button" data-m="easy" aria-pressed="true" data-vi="Toán 1">Math 1</button>
+          <button type="button" data-m="mid" aria-pressed="false" data-vi="Toán 2">Math 2</button>
+          <button type="button" data-m="hard" aria-pressed="false" data-vi="Toán 3">Math 3</button>
+          <button type="button" data-m="times" aria-pressed="false" data-vi="Toán ×">Math ×</button>
+        </div>
+        <div id="tryPlay">
+          <div class="try-prob" aria-live="polite"><div id="tryA">0</div><div><span class="op" id="tryOp">+</span><span id="tryB">0</span></div><div class="line"></div><div class="ans" id="tryAns">?</div></div>
+          <div class="try-msg" id="tryMsg"></div>
+          <div class="try-keys" id="tryKeys">
+            <button type="button">1</button><button type="button">2</button><button type="button">3</button>
+            <button type="button">4</button><button type="button">5</button><button type="button">6</button>
+            <button type="button">7</button><button type="button">8</button><button type="button">9</button>
+            <button type="button" data-k="del" aria-label="Delete">&#x232B;</button><button type="button">0</button><button type="button" data-k="ok" class="ok" aria-label="Check">&#x2713;</button>
+          </div>
+        </div>
+        <div class="try-done" id="tryDone" hidden></div>
+        <div class="try-count" id="tryCount"></div>
       </div>
     </section>
 
@@ -707,6 +748,89 @@
       try { start = localStorage.getItem('ohg_lang') || ((navigator.language || '').toLowerCase().indexOf('vi') === 0 ? 'vi' : 'en'); } catch (e) {}
       Array.prototype.forEach.call(document.querySelectorAll('.lang-switch button'), function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); }); });
       setLang(start);
+    })();
+  </script>
+  <script>
+    // Daddy 12/23 23:23: free try - same problems as OceanGemMath, math only (no Gem wake-up, no rewards), 10 a day, kept only on this device
+    (function () {
+      var LIMIT = 10, mode = 'easy', a = 0, b = 0, answer = 0, typed = '', locked = false;
+      var $ = function (id) { return document.getElementById(id); };
+      var vi = function () { return document.documentElement.lang === 'vi'; };
+      var T = function (en, v) { return vi() ? v : en; };
+      var ri = function (lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); };
+      var d = new Date(), key = 'ohg_try_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+      var done = 0; try { done = +localStorage.getItem(key) || 0; } catch (e) {}
+      var msgState = 'start';
+      function showMsg() {
+        var m = $('tryMsg');
+        m.textContent = msgState === 'right' ? T('Correct! Great job!', 'Đúng rồi! Giỏi quá!')
+          : msgState === 'wrong' ? T('Not quite. Try again!', 'Chưa đúng. Thử lại nhé!')
+          : T('Type the answer, then press \u2713', 'Gõ đáp số rồi bấm \u2713');
+      }
+      function showCount() {
+        $('tryCount').textContent = T('Today: ' + done + ' / ' + LIMIT + ' free problems', 'Hôm nay: ' + done + ' / ' + LIMIT + ' bài miễn phí');
+        if (done >= LIMIT) {
+          $('tryPlay').hidden = true; var e = $('tryDone'); e.hidden = false;
+          e.innerHTML = T('<p>That\u2019s 10 for today. See you tomorrow!</p><p>Want more? The full OceanGemMath has unlimited practice with Gem.</p>',
+                          '<p>Hôm nay bé làm đủ 10 bài rồi. Mai gặp lại nhé!</p><p>Muốn làm thêm? Bản đầy đủ OceanGemMath cho bé học không giới hạn cùng Gem.</p>')
+            + '<a href="https://minpam911-gem.github.io/FirstHiddenOceanGem/">' + T('Open OceanGemMath', 'Mở OceanGemMath') + '</a>';
+        }
+      }
+      function showAns() { var e = $('tryAns'); e.textContent = typed || '?'; }
+      function makeQ() {
+        var op;
+        if (mode === 'easy') { a = ri(1, 10); b = ri(1, 10); op = '+'; answer = a + b; }
+        else if (mode === 'mid') {
+          if (Math.random() < 0.5) { a = ri(10, 60); b = ri(2, 39); op = '+'; answer = a + b; }
+          else { a = ri(20, 99); b = ri(2, a - 5); op = '\u2212'; answer = a - b; }
+        } else if (mode === 'hard') {
+          var k = Math.random();
+          if (k < 0.4) { a = ri(100, 899); b = ri(15, 999 - a); op = '+'; answer = a + b; }
+          else if (k < 0.75) { a = ri(200, 999); b = ri(100, a - 10); op = '\u2212'; answer = a - b; }
+          else { a = ri(2, 10); b = ri(2, 10); op = '\u00d7'; answer = a * b; }
+        } else { a = [2, 3, 5, 10][ri(0, 3)]; b = ri(1, 10); if (Math.random() < 0.5) { var t = a; a = b; b = t; } op = '\u00d7'; answer = a * b; }
+        if (op !== '\u2212' && b > a) { var t2 = a; a = b; b = t2; }
+        $('tryA').textContent = a; $('tryB').textContent = b; $('tryOp').textContent = op;
+        typed = ''; locked = false; $('tryAns').className = 'ans'; showAns(); msgState = 'start'; showMsg();
+      }
+      function check() {
+        if (locked || !typed || done >= LIMIT) return;
+        var e = $('tryAns');
+        if (+typed === answer) {
+          locked = true; e.className = 'ans right'; msgState = 'right'; showMsg();
+          done += 1; try { localStorage.setItem(key, done); } catch (er) {} showCount();
+          if (done < LIMIT) setTimeout(makeQ, 1200);
+        } else {
+          e.className = 'ans wrong'; msgState = 'wrong'; showMsg();
+          setTimeout(function () { typed = ''; e.className = 'ans'; showAns(); }, 700);
+        }
+      }
+      function press(k) {
+        if (locked || done >= LIMIT) return;
+        if (k === 'del') typed = typed.slice(0, -1);
+        else if (k === 'ok') return check();
+        else if (typed.length < 4) typed += k;
+        showAns();
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('#tryKeys button'), function (bt) {
+        bt.addEventListener('click', function () { press(bt.getAttribute('data-k') || bt.textContent); });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.try-modes button'), function (bt) {
+        bt.addEventListener('click', function () {
+          mode = bt.getAttribute('data-m');
+          Array.prototype.forEach.call(document.querySelectorAll('.try-modes button'), function (x) { x.setAttribute('aria-pressed', x === bt ? 'true' : 'false'); });
+          if (done < LIMIT) makeQ();
+        });
+      });
+      document.addEventListener('keydown', function (ev) {
+        var r = $('tryCard').getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+        if (/^[0-9]$/.test(ev.key)) press(ev.key); else if (ev.key === 'Backspace') press('del'); else if (ev.key === 'Enter') press('ok'); else return;
+        ev.preventDefault();
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.lang-switch button'), function (bt) {
+        bt.addEventListener('click', function () { setTimeout(function () { showMsg(); showCount(); }, 0); });
+      });
+      makeQ(); showCount();
     })();
   </script>
 </body>
