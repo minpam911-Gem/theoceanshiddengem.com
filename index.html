@@ -199,6 +199,7 @@
     .t-scroll img { width: clamp(90px, 15vw, 175px); }
     .t-side { position: relative; top: calc(-1 * clamp(8px, 2.6vw, 36px)); }
     @media (max-width: 600px) { .treasures { gap: 12px; } }
+    .tap-hint { text-align: center; color: var(--text-muted); opacity: .7; font-size: .8rem; letter-spacing: .04em; margin: -4px 0 14px; }
     .t-diamond img { width: clamp(52px, 8vw, 92px); animation-delay: 1.3s; }
     .t-logo img { width: clamp(160px, 28vw, 320px); animation: glow 3.4s ease-in-out infinite; }
     .treasure .hint { opacity: .75; }
@@ -397,6 +398,7 @@
         <span class="hint" data-vi="Gem Silent World">Gem Silent World</span>
       </button>
     </div>
+    <p class="tap-hint" data-vi="Chạm vào báu vật để lấy mã QR">Tap a treasure to get its QR code</p>
 
     <div class="container">
       <h1 class="brand-title"><span class="bt-ocean">THE OCEAN'S</span> <span class="bt-hidden">HIDDEN</span> <span class="bt-gem">GEM</span></h1>
