@@ -203,7 +203,16 @@
     .t-side { position: relative; top: calc(-1 * clamp(8px, 2.6vw, 36px)); }
     @media (max-width: 600px) { .treasures { gap: 12px; } }
     .lang-switch .globe { font-size: 1.05em; margin: 0 4px 0 6px; display: inline-flex; align-items: center; align-self: center; line-height: 1; }
-    .ocean-motto { text-align: center; font-style: italic; font-size: clamp(.95rem, 2.2vw, 1.15rem); letter-spacing: .02em; margin: 2px auto 10px; max-width: 92%; background: linear-gradient(90deg,#c4ecf6,#e8faff 45%,#f4e2a8); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 0 18px rgba(120,220,255,.18); }
+    .motto-line { text-align: center; font-size: clamp(.95rem, 2.2vw, 1.15rem); margin: 2px auto 10px; max-width: 92%; }
+    .ocean-motto { font-style: italic; letter-spacing: .02em; background: linear-gradient(90deg,#c4ecf6,#e8faff 45%,#f4e2a8); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 0 18px rgba(120,220,255,.18); }
+    .motto-sea { white-space: nowrap; margin-left: .35em; }
+    .motto-sea > span { display: inline-block; animation: mottoFloat 3.6s ease-in-out infinite; }
+    .motto-sea .note { font-size: 1.25em; line-height: 1; color: #f4e2a8; margin-right: .4em; }
+    .motto-sea .sea { font-size: .92em; margin-right: .15em; animation-delay: -.6s; }
+    .motto-sea .w { animation-delay: -1.2s; }
+    .motto-sea img { height: 1.2em; vertical-align: middle; }
+    @keyframes mottoFloat { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-3px); } }
+    @media (prefers-reduced-motion: reduce) { .motto-sea > span { animation: none; } }
     .tap-hint { text-align: center; color: var(--text-muted); opacity: .7; font-size: .8rem; letter-spacing: .04em; margin: -4px 0 14px; }
     .t-diamond img { width: clamp(52px, 8vw, 92px); animation-delay: 1.3s; }
     .t-logo img { width: clamp(160px, 28vw, 320px); animation: glow 3.4s ease-in-out infinite; }
@@ -477,7 +486,8 @@
         <span class="hint" data-vi="OceanGemSilentWorld">OceanGemSilentWorld</span>
       </button>
     </div>
-    <p class="ocean-motto" data-vi="Đến với Gem bằng nụ cười, ra về với cả ký ức... của biển.">Come to Gem with a smile, go home with a memory of the Ocean.</p>
+    <p class="motto-line"><span class="ocean-motto" data-vi="Đến với Gem bằng nụ cười, ra về với cả ký ức... của biển">Come to Gem with a smile, go home with a memory of the Ocean</span><span class="motto-sea" aria-hidden="true"><span class="note">&#9834;</span><span class="sea" id="mottoGem">&#129724;</span><span class="sea w">&#127754;</span></span></p>
+    <script>(function(){try{var c=document.createElement("canvas");c.width=c.height=24;var x=c.getContext("2d");x.font="18px sans-serif";x.fillText("\uD83E\uDEBC",0,19);var d=x.getImageData(0,0,24,24).data,ok=false;for(var i=0;i<d.length;i+=4){if(d[i+3]>60&&Math.abs(d[i]-d[i+2])>12){ok=true;break;}}if(!ok)document.getElementById("mottoGem").innerHTML='<img src="logo.png?v=vn2" alt="">';}catch(e){}})();</script>
     <p class="tap-hint" data-vi="Chạm vào báu vật để lấy mã QR">Tap a treasure to get its QR code</p>
 
     <div class="container">
