@@ -454,13 +454,20 @@
 /* Daddy + Mermaid 12/26 21:26: a bay at the top of the page - cream sand, lace foam, clear shallows going down to the deep */
 .shore { position: absolute; top: 0; left: 0; width: 100%; height: 860px; pointer-events: none; z-index: -1; display: block; }
 .sea-lane { position: absolute; top: 0; left: 0; width: 100%; height: 420px; overflow: hidden; pointer-events: none; z-index: -1; }
+/* Daddy + Mermaid 12/27: a coconut palm on the sand between the two names */
+.palm { position: absolute; left: 44%; top: 1px; height: 74px; }
+.palm::before { content: ''; position: absolute; left: 24%; bottom: -3px; width: 105%; height: 9px; border-radius: 50%; background: radial-gradient(closest-side, rgba(92,60,26,.50), rgba(92,60,26,0)); }
+.palm img { position: relative; display: block; height: 100%; width: auto; transform-origin: 38% 98%; animation: palmSway 6.8s ease-in-out infinite; }
+@keyframes palmSway { 0%, 100% { transform: rotate(-1.3deg); } 50% { transform: rotate(1.7deg); } }
+@media (max-width: 999px) { .palm { left: 41.6%; height: 62px; } }
+@media (max-width: 599px) { .palm { left: 39.6%; top: 2px; height: 48px; } }
 .yacht { position: absolute; left: 0; top: 0; width: 256px; will-change: transform; }
 .yacht img { display: block; width: 100%; height: auto; transform-origin: 55% 80%; animation: yachtBob 5.6s ease-in-out infinite; }
 .yacht canvas { position: absolute; left: -20%; top: 0; width: 126%; height: 118%; }
 @keyframes yachtBob { 0%, 100% { transform: translate(0, 1.5%) rotate(2deg); } 50% { transform: translate(0, -4.5%) rotate(-2.4deg); } }
 @media (max-width: 999px) { .yacht { width: 178px; } }
 @media (max-width: 599px) { .yacht { width: 134px; } }
-@media (prefers-reduced-motion: reduce) { .yacht img { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .yacht img, .palm img { animation: none; } }
 header { margin-top: 62px; border-bottom-color: transparent; }
 .treasure .hint { opacity: 1; color: #e2f6fb; text-shadow: 0 1px 6px rgba(2,24,38,.75); }
 @media (max-width: 599px) { .shore { height: 700px; } header { margin-top: 58px; } }
@@ -468,7 +475,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
 </head>
 <body>
 <canvas class="shore" aria-hidden="true"></canvas>
-<div class="sea-lane" aria-hidden="true"><div class="yacht"><img src="yacht_california.webp?v=3" width="900" height="374" alt=""><canvas></canvas></div></div>
+<div class="sea-lane" aria-hidden="true"><div class="palm"><img src="palm.webp" width="260" height="400" alt=""></div><div class="yacht"><img src="yacht_california.webp?v=3" width="900" height="374" alt=""><canvas></canvas></div></div>
   <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">&#9776;</button>
   <div class="menu-shade" id="menuShade"></div>
   <nav class="menu-panel" id="menuPanel" aria-label="Menu">
@@ -1245,8 +1252,8 @@ void main() {
         q.fillStyle = '#a77f4e'; q.fill(P); q.save(); q.clip(P); q.translate(-1.2, -1.6); q.strokeStyle = 'rgba(82,52,22,.75)'; q.lineWidth = 3.2; q.stroke(P); q.restore();      // shadow inside the groove
         q.restore();
       }
-      var g1 = m ? .150 : mid ? .24 : Math.min(.31, W * .000225), g2 = m ? .132 : mid ? .24 : g1;
-      name(SAND[v ? (s ? 'vs' : 'vi') : (s ? 'es' : 'en')], m ? .365 : mid ? .345 : .355, m ? 40 : mid ? 42 : 45, g1, m ? -.06 : -.03); name(SAND[s ? 'hs' : 'hb'], m ? .555 : mid ? .555 : .615, m ? 38 : mid ? 42 : 43, g2, m ? 0 : .015);
+      var g1 = m ? .150 : mid ? .24 : Math.min(.31, W * .000225), g2 = m ? .122 : mid ? .24 : g1;
+      name(SAND[v ? (s ? 'vs' : 'vi') : (s ? 'es' : 'en')], m ? .340 : mid ? .345 : .335, m ? 40 : mid ? 42 : 45, g1, m ? -.06 : -.03); name(SAND[s ? 'hs' : 'hb'], m ? .572 : mid ? .568 : .624, m ? 38 : mid ? 42 : 43, g2, m ? 0 : .015);
     })();
     // Daddy 12/27: a bamboo basket boat (thung chai) half on the sand, half in the sea, like home at Doc Let
     bo.width = it.width; bo.height = it.height; q = bo.getContext('2d'); q.scale(K, bo.height / h); var bw = m ? 36 : 82 * Math.min(1.15, Math.max(.6, W / 1273)), bx = (m ? .205 : .171) * W, by = coast(bx) + bw * .03;
