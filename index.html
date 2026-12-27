@@ -1287,5 +1287,22 @@ void main() {
   c.addEventListener('webglcontextlost', function () { c.style.display = 'none'; seen = false; }); requestAnimationFrame(draw);
 })();
 </script>
+  <script>
+    // Daddy 12/27: phones keep the home-screen page in memory. Each time it is opened or comes back, ask the site if there is a newer version and refresh by itself.
+    (function () {
+      var mine = Date.parse(document.lastModified), busy = false;
+      function check() {
+        if (busy || document.hidden || !mine) return; busy = true;
+        fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+          var lm = r.ok && r.headers.get('last-modified'), t = lm ? Date.parse(lm) : 0, seen = ''; busy = false;
+          try { seen = sessionStorage.getItem('ohg_ver'); } catch (e) { return; }
+          if (!t || t < mine + 5000 || seen === lm) return;             // up to date, or this version was already tried once
+          sessionStorage.setItem('ohg_ver', lm);
+          return fetch(location.pathname, { cache: 'reload' }).then(function (x) { return x.text(); }).then(function () { location.reload(); });
+        }).catch(function () { busy = false; });
+      }
+      document.addEventListener('visibilitychange', check); window.addEventListener('pageshow', check); setTimeout(check, 1500);
+    })();
+  </script>
 </body>
 </html>
