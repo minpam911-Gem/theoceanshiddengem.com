@@ -467,7 +467,6 @@
 @keyframes yachtBob { 0%, 100% { transform: translate(0, 1.5%) rotate(2deg); } 50% { transform: translate(0, -4.5%) rotate(-2.4deg); } }
 @media (max-width: 999px) { .yacht { width: 178px; } }
 @media (max-width: 599px) { .yacht { width: 134px; } }
-@media (prefers-reduced-motion: reduce) { .yacht img, .palm img { animation: none; } }
 header { margin-top: 62px; border-bottom-color: transparent; }
 .treasure .hint { opacity: 1; color: #e2f6fb; text-shadow: 0 1px 6px rgba(2,24,38,.75); }
 @media (max-width: 599px) { .shore { height: 700px; } header { margin-top: 58px; } }
@@ -861,7 +860,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       for (let i = 0; i < 8; i++) { const an = (i * 45 - 90) * Math.PI / 180, Lr = (i % 2 ? 0.36 : 0.49) * W, w0 = W * 0.022;
         ctx.beginPath(); ctx.moveTo(cx - Math.sin(an) * w0, cy + Math.cos(an) * w0); ctx.lineTo(cx + Math.cos(an) * Lr, cy + Math.sin(an) * Lr); ctx.lineTo(cx + Math.sin(an) * w0, cy - Math.cos(an) * w0);
         ctx.closePath(); ctx.fillStyle = 'rgba(200,240,255,' + (i % 2 ? .35 : .55) + ')'; ctx.fill(); }
-      if (gem.naturalWidth) { const k = Math.floor(t / 1500 * 36) % 36, gw = W * 0.74, gh = gw * FH / FW; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(gem, k % 6 * FW, Math.floor(k / 6) * FH, FW, FH, cx - gw / 2, cy - gh * 0.5, gw, gh); }
+      if (gem.naturalWidth) { const k = 35 - Math.floor(t / 1500 * 36) % 36, gw = W * 0.74, gh = gw * FH / FW; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(gem, k % 6 * FW, Math.floor(k / 6) * FH, FW, FH, cx - gw / 2, cy - gh * 0.5, gw, gh); }
       // Daddy 12/27: stars bling inside the diamond, blinking like the ones in the logo jelly's bell
       STARS.forEach((p, i) => { let v = Math.sin(t / 1000 * SPH[i][1] * 2.1 + SPH[i][0]); if (v <= 0) return; v *= v;
         const gw_ = W * 0.74, gh_ = gw_ * FH / FW, x = cx + (p[0] - .5) * gw_, y = cy + (p[1] - .5) * gh_, r = W * 0.078 * p[2] * (0.45 + v * 0.65), q = r * 0.45;
@@ -1108,7 +1107,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     var W = document.documentElement.clientWidth; if (W === lastW) return; lastW = W;
     var w = y.offsetWidth, h = w * 374 / 900, m = W < 600, K = [], i, N = 16, top = m ? 86 : W < 1000 ? 92 : 94, dip = m ? 12 : 10;
     function at(u) { var x = -w + (W + w) * u, c = (x + w / 2) / W * 2 - 1; return 'translate3d(' + x.toFixed(1) + 'px,' + (top + dip * Math.min(1.4, c * c)).toFixed(1) + 'px,0) rotate(' + (-3.5 + 3 * Math.max(-1.2, Math.min(1.2, c))).toFixed(2) + 'deg)'; }
-    if (!y.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { y.style.transform = at(.68); return; }
+    if (!y.animate) { y.style.transform = at(.68); return; }
     for (i = 0; i <= N; i++) K.push({ transform: at(i / N) });
     var p = run ? run.effect.getComputedTiming().progress || 0 : .22; if (run) run.cancel();
     var T = (44 + W / 40) * 1000; run = y.animate(K, { duration: T, iterations: Infinity }); run.currentTime = p * T;
@@ -1116,7 +1115,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
   sail(); window.addEventListener('resize', sail);
 
   // Daddy 12/27: waves slap along the side of the yacht - real foam runs from the bow to the stern and on into the wake, spray at the bow
-  var c = y.querySelector('canvas'), q = c.getContext('2d'), drops = [], last = 0, seen = true, still = matchMedia('(prefers-reduced-motion: reduce)').matches, foam = new Image(), FW = 640, FH = 76; foam.src = 'yacht_foam.webp';
+  var c = y.querySelector('canvas'), q = c.getContext('2d'), drops = [], last = 0, seen = true, foam = new Image(), FW = 640, FH = 76; foam.src = 'yacht_foam.webp';
   var LINE = [[-180, 262], [-60, 256], [66, 256], [176, 273], [271, 286], [383, 301], [495, 312], [573, 316], [640, 314], [700, 309], [775, 313], [830, 300], [880, 292]];      // the waterline in the picture, 900 x 374
   function sea(x) { for (var i = 1; i < LINE.length - 1 && LINE[i][0] < x; i++); var a = LINE[i - 1], b = LINE[i], k = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))); return a[1] + (b[1] - a[1]) * k; }
   function swell(x, t) { return .62 * Math.sin(x * .021 + t * 2.3) + .38 * Math.sin(x * .047 + t * 3.6 + 1.3); }      // crests run towards the stern
@@ -1130,7 +1129,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     q.restore();
   }
   function wave(n) {
-    requestAnimationFrame(wave); if (!seen || !foam.naturalWidth || (!still && n - last < 32) || (still && last)) return; var dt = Math.min(.1, (n - last) / 1000), t = n / 1000 % 3600, i, d, x; last = n;
+    requestAnimationFrame(wave); if (!seen || !foam.naturalWidth || n - last < 32) return; var dt = Math.min(.1, (n - last) / 1000), t = n / 1000 % 3600, i, d, x; last = n;
     var K = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(c.offsetWidth * K), h = Math.round(c.offsetHeight * K); if (w < 4) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     var z = w / 1134; q.setTransform(z, 0, 0, z, 180 * z, 0); q.clearRect(-180, 0, 1134, 460);
     // the sea itself rises and falls against the hull and hides its foot
