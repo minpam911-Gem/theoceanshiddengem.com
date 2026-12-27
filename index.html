@@ -453,8 +453,8 @@
 <style>
 /* Daddy + Mermaid 12/26 21:26: a bay at the top of the page - cream sand, lace foam, clear shallows going down to the deep */
 .shore { position: absolute; top: 0; left: 0; width: 100%; height: 860px; pointer-events: none; z-index: -1; display: block; }
-.yacht { position: absolute; left: 70%; top: 150px; width: 150px; height: 150px; margin: -75px 0 0 -75px; pointer-events: none; z-index: -1; animation: yachtBob 7s ease-in-out infinite; }
-@keyframes yachtBob { 0%, 100% { transform: translate(0, 0) rotate(-1.2deg); } 50% { transform: translate(3px, 4px) rotate(1.4deg); } }
+.yacht { position: absolute; left: 70%; top: 150px; width: 150px; height: 150px; margin: -75px 0 0 -75px; pointer-events: none; z-index: -1; animation: yachtBob 9.4s ease-in-out infinite; }
+@keyframes yachtBob { 0%, 100% { transform: translate(0, 0) rotate(-3deg); } 25% { transform: translate(1.5%, -5%) rotate(1.6deg); } 50% { transform: translate(2.5%, 1.5%) rotate(3.2deg); } 75% { transform: translate(1%, -3.5%) rotate(-1.2deg); } }
 @media (max-width: 999px) { .yacht { left: 67%; top: 142px; width: 104px; height: 104px; margin: -52px 0 0 -52px; } }
 @media (max-width: 599px) { .yacht { left: 72.5%; top: 108px; width: 72px; height: 72px; margin: -36px 0 0 -36px; } }
 @media (prefers-reduced-motion: reduce) { .yacht { animation: none; } }
@@ -1188,10 +1188,11 @@ void main() {
   }
   // Daddy 12/27: the basket boat sits half on the sand, half in the sea
   if (p.y < B + D + 30.) {
-    vec2 bq = (p - T.xy) / vec2(T.z, T.z * .60); float be = length(bq) + (n(vec2(atan(bq.y, bq.x) * 5., t * .35)) - .5) * .13, lap = .5 + .5 * sin(t * .9);
+    float ph = n(vec2(T.x * .004, 3.)) * 2.6, up = sin(t * .52 + ph) * .55 + sin(t * 1.35 + ph) * .45, ro = .075 * sin(t * 1.35 + ph - .9) + .03 * sin(t * .52 + ph);      // lifts as the wash comes in, then rocks
+    vec2 pb = p - T.xy; pb.y += up * T.z * .085; pb = vec2(cos(ro) * pb.x + sin(ro) * pb.y, cos(ro) * pb.y - sin(ro) * pb.x); vec2 bq = pb / vec2(T.z, T.z * .60); pb += T.xy; float be = length(bq) + (n(vec2(atan(bq.y, bq.x) * 5., t * .35)) - .5) * .13, lap = .5 + .5 * sin(t * .9);
     float inW = smoothstep(-1., 5. * S, d);
     col = mix(col, vec3(.985, .985, .965), inW * (1. - smoothstep(1.10, 1.20 + .08 * lap, be)) * .85);      // foam hugging the hull
-    vec4 bt = texture2D(J, vec2(x / R.x, p.y / (B + D + 30.))); col = col * (1. - bt.a) + bt.rgb;
+    vec4 bt = texture2D(J, vec2(pb.x / R.x, pb.y / (B + D + 30.))); col = col * (1. - bt.a) + bt.rgb;
     float low = smoothstep(.70, 1.0, bq.y + abs(bq.x) * .25) * bt.a * inW; col = mix(col, vec3(.42, .66, .64), low * .55);      // the wet foot of the hull
   }
   gl_FragColor = vec4(col * al, al);
