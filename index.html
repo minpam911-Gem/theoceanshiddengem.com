@@ -1102,17 +1102,19 @@ header { margin-top: 62px; border-bottom-color: transparent; }
 <script>
 // Daddy 12/27: left = basket boat + royal scroll (Doc Let), right = diamond + yacht (Huntington Beach). The yacht sails from the left shore to the right one, then comes round again.
 (function () {
-  var y = document.querySelector('.yacht'), run = null, lastW = 0; if (!y) return;
+  var y = document.querySelector('.yacht'), run = null, lastW = ''; if (!y) return;
   function sail() {
-    var W = document.documentElement.clientWidth; if (W === lastW) return; lastW = W;
-    var w = y.offsetWidth, h = w * 374 / 900, m = W < 600, K = [], i, N = 16, top = m ? 86 : W < 1000 ? 92 : 94, dip = m ? 12 : 10;
-    function at(u) { var x = -w + (W + w) * u, c = (x + w / 2) / W * 2 - 1; return 'translate3d(' + x.toFixed(1) + 'px,' + (top + dip * Math.min(1.4, c * c)).toFixed(1) + 'px,0) rotate(' + (-3.5 + 3 * Math.max(-1.2, Math.min(1.2, c))).toFixed(2) + 'deg)'; }
+    var W = document.documentElement.clientWidth, bk = window.__basket, key = W + '|' + (bk ? bk.map(Math.round) : ''); if (key === lastW) return; lastW = key;
+    var w = y.offsetWidth, h = w * 374 / 900, m = W < 600, K = [], i, N = 48, top = m ? 86 : W < 1000 ? 92 : 94, dip = m ? 12 : 10, c0;
+    function at(u) { var x = -w + (W + w) * u, c = (x + w / 2) / W * 2 - 1, ty = top + dip * Math.min(1.4, c * c), room;
+      if (bk) { room = Math.max(0, bk[1] + h * .10 + 5 - ty); c0 = (x + w * .40 - bk[0]) / (bk[2] * .5 + w * .30); c0 = Math.max(0, Math.abs(c0) - .35) / .95; ty += room * Math.exp(-c0 * c0 * 2.2); }      // Daddy 12/27: gives way to the basket boat - never touches it
+      return 'translate3d(' + x.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) rotate(' + (-3.5 + 3 * Math.max(-1.2, Math.min(1.2, c))).toFixed(2) + 'deg)'; }
     if (!y.animate) { y.style.transform = at(.68); return; }
     for (i = 0; i <= N; i++) K.push({ transform: at(i / N) });
     var p = run ? run.effect.getComputedTiming().progress || 0 : .22; if (run) run.cancel();
     var T = (44 + W / 40) * 1000; run = y.animate(K, { duration: T, iterations: Infinity }); run.currentTime = p * T;
   }
-  sail(); window.addEventListener('resize', sail);
+  sail(); window.addEventListener('resize', sail); window.addEventListener('basket', sail);
 
   // Daddy 12/27: waves slap along the side of the yacht - real foam runs from the bow to the stern and on into the wake, spray at the bow
   var c = y.querySelector('canvas'), q = c.getContext('2d'), drops = [], last = 0, seen = true, foam = new Image(), FW = 640, FH = 76; foam.src = 'yacht_foam.webp';
@@ -1274,7 +1276,7 @@ void main() {
       q.strokeStyle = 'rgba(74,42,16,.75)'; q.lineWidth = w * .010; for (j = 0; j < 40; j++) { th = j / 40 * 6.2832; q.beginPath(); q.moveTo(Math.cos(th) * a * .925, Math.sin(th) * b * .90 - w * .006); q.lineTo(Math.cos(th + .05) * a * 1.005, Math.sin(th + .05) * b * 1.0 - w * .006); q.stroke(); }
       q.save(); q.translate(a * .10, -b * .10); q.rotate(-.50); q.lineCap = 'round'; q.shadowColor = 'rgba(30,16,5,.6)'; q.shadowBlur = 3 * K; q.shadowOffsetY = 2 * K; q.strokeStyle = '#e0b87c'; q.lineWidth = w * .030; q.beginPath(); q.moveTo(-a * .72, 0); q.lineTo(a * .86, 0); q.stroke(); q.fillStyle = '#3f8fa8'; q.beginPath(); q.ellipse(a * 1.06, 0, a * .27, w * .046, 0, 0, 6.2832); q.fill(); q.restore();       // paddle, sea-blue blade
       q.restore();
-    }).apply(null, [bx, by, bw, -.08]); tex(1, bo, true); g.uniform3f(L.T, bx, by + bw * .083, bw / 2);
+    }).apply(null, [bx, by, bw, -.08]); window.__basket = [bx, by + bw * .42, bw]; window.dispatchEvent(new Event('basket')); tex(1, bo, true); g.uniform3f(L.T, bx, by + bw * .083, bw / 2);
     tex(0, it, true); dirty = false; g.uniform2f(L.R, W, H); g.uniform1f(L.k, k); g.uniform1f(L.D, D); g.uniform1f(L.B, B); g.uniform1f(L.S, S);
   }
   function draw(n) {
