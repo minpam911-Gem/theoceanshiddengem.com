@@ -455,9 +455,9 @@
 .shore { position: absolute; top: 0; left: 0; width: 100%; height: 860px; pointer-events: none; z-index: -1; display: block; }
 .sea-lane { position: absolute; top: 0; left: 0; width: 100%; height: 420px; overflow: hidden; pointer-events: none; z-index: -1; }
 .yacht { position: absolute; left: 0; top: 0; width: 256px; will-change: transform; }
-.yacht img { display: block; width: 100%; height: auto; transform-origin: 55% 80%; animation: yachtBob 7.6s ease-in-out infinite; }
-.yacht canvas { position: absolute; left: 0; top: 0; width: 100%; height: 112%; }
-@keyframes yachtBob { 0%, 100% { transform: translate(0, 0) rotate(-1.1deg); } 25% { transform: translate(0, -2.6%) rotate(.5deg); } 50% { transform: translate(0, .8%) rotate(1.2deg); } 75% { transform: translate(0, -1.8%) rotate(-.4deg); } }
+.yacht img { display: block; width: 100%; height: auto; transform-origin: 55% 80%; animation: yachtBob 5.6s ease-in-out infinite; }
+.yacht canvas { position: absolute; left: -20%; top: 0; width: 126%; height: 118%; }
+@keyframes yachtBob { 0%, 100% { transform: translate(0, 1.5%) rotate(2deg); } 50% { transform: translate(0, -4.5%) rotate(-2.4deg); } }
 @media (max-width: 999px) { .yacht { width: 178px; } }
 @media (max-width: 599px) { .yacht { width: 134px; } }
 @media (prefers-reduced-motion: reduce) { .yacht img { animation: none; } }
@@ -468,7 +468,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
 </head>
 <body>
 <canvas class="shore" aria-hidden="true"></canvas>
-<div class="sea-lane" aria-hidden="true"><div class="yacht"><img src="yacht_california.webp?v=2" width="900" height="374" alt=""><canvas></canvas></div></div>
+<div class="sea-lane" aria-hidden="true"><div class="yacht"><img src="yacht_california.webp?v=3" width="900" height="374" alt=""><canvas></canvas></div></div>
   <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">&#9776;</button>
   <div class="menu-shade" id="menuShade"></div>
   <nav class="menu-panel" id="menuPanel" aria-label="Menu">
@@ -1108,26 +1108,32 @@ header { margin-top: 62px; border-bottom-color: transparent; }
   }
   sail(); window.addEventListener('resize', sail);
 
-  // Daddy 12/27: waves slap along the side of the yacht - foam runs from the bow to the stern, spray at the bow
-  var c = y.querySelector('canvas'), q = c.getContext('2d'), drops = [], last = 0, seen = true, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var LINE = [[52, 256], [90, 266], [200, 279], [320, 294], [440, 305], [560, 313], [680, 312], [770, 304], [836, 300]];      // the waterline in the picture, 900 x 380
-  function at(u) { var f = Math.max(0, Math.min(.9999, u)) * (LINE.length - 1), i = f | 0, k = f - i; return [LINE[i][0] + (LINE[i + 1][0] - LINE[i][0]) * k, LINE[i][1] + (LINE[i + 1][1] - LINE[i][1]) * k]; }
-  function swell(u, t) { return .5 * Math.sin(u * 23 + t * 2.5) + .3 * Math.sin(u * 41 + t * 3.7 + 1.3) + .2 * Math.sin(u * 71 + t * 5.1 + 4); }      // crests travel towards the stern
-  function ribbon(t, up, lift, down, col, ph) {
-    var i, N = 72, p, w; q.beginPath();
-    for (i = 0; i <= N; i++) { p = at(i / N); w = swell(i / N, t + ph); q[i ? 'lineTo' : 'moveTo'](p[0], p[1] + 7 - up - lift * Math.max(-.35, w)); }
-    for (i = N; i >= 0; i--) { p = at(i / N); w = swell(i / N * 1.2 + .3, t * .8 + ph); q.lineTo(p[0], p[1] + 7 + down * (.75 + .6 * w) * Math.min(1, i / N * 6 + .3)); }
-    q.closePath(); q.fillStyle = col; q.fill();
+  // Daddy 12/27: waves slap along the side of the yacht - real foam runs from the bow to the stern and on into the wake, spray at the bow
+  var c = y.querySelector('canvas'), q = c.getContext('2d'), drops = [], last = 0, seen = true, still = matchMedia('(prefers-reduced-motion: reduce)').matches, foam = new Image(), FW = 640, FH = 76; foam.src = 'yacht_foam.webp';
+  var LINE = [[-180, 262], [-60, 256], [66, 256], [176, 273], [271, 286], [383, 301], [495, 312], [573, 316], [640, 314], [700, 309], [775, 313], [830, 300], [880, 292]];      // the waterline in the picture, 900 x 374
+  function sea(x) { for (var i = 1; i < LINE.length - 1 && LINE[i][0] < x; i++); var a = LINE[i - 1], b = LINE[i], k = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))); return a[1] + (b[1] - a[1]) * k; }
+  function swell(x, t) { return .62 * Math.sin(x * .021 + t * 2.3) + .38 * Math.sin(x * .047 + t * 3.6 + 1.3); }      // crests run towards the stern
+  function strip(t, speed, dy, amp, tall, alpha, ph) {      // drawn in whole screen pixels, so no seams show
+    var z = c.width / 1134, st = 2, X, x, sx, w, e, k, sw = st / z * .9; q.save(); q.setTransform(1, 0, 0, 1, 0, 0);
+    for (X = 0; X < c.width; X += st) {
+      x = X / z - 180; if (x > 884) break; sx = (((x + t * speed) * .9 + ph) % FW + FW) % FW; w = swell(x + ph, t); e = Math.max(0, Math.min(1, (x + 176) / 330)); e *= e; k = Math.max(0, Math.min(1, (884 - x) / 120));
+      q.globalAlpha = Math.max(0, alpha * e * Math.min(1, k * 1.8) * (.80 + .20 * w));
+      q.drawImage(foam, Math.min(sx, FW - sw), 0, sw, FH, X, (sea(x) + dy - amp * w + (1 - k) * 6) * z, st, tall * (.45 + .55 * k) * (1 + .22 * w) * z);
+    }
+    q.restore();
   }
   function wave(n) {
-    requestAnimationFrame(wave); if (!seen || (!still && n - last < 32) || (still && last)) return; var dt = Math.min(.1, (n - last) / 1000), t = n / 1000, i, d; last = n;
+    requestAnimationFrame(wave); if (!seen || !foam.naturalWidth || (!still && n - last < 32) || (still && last)) return; var dt = Math.min(.1, (n - last) / 1000), t = n / 1000 % 3600, i, d, x; last = n;
     var K = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(c.offsetWidth * K), h = Math.round(c.offsetHeight * K); if (w < 4) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    q.setTransform(w / 900, 0, 0, w / 900, 0, 0); q.clearRect(0, 0, 900, 440);
-    ribbon(t, 2, 13, 17, 'rgba(58,160,178,.55)', .5); ribbon(t, 1, 12, 9, 'rgba(255,255,255,.80)', 0); ribbon(t, -7, 6, 15, 'rgba(226,248,250,.42)', 1.7);
-    var slap = Math.max(0, Math.sin(t * 1.7)); 
-    if (drops.length < 150) for (i = 0; i < 2 + slap * 4; i++) { var bow = Math.random() < .55, u = bow ? .90 + Math.random() * .10 : Math.random(), p = at(u); drops.push({ x: p[0], y: p[1] + 4 + Math.random() * 8, vx: bow ? -30 + Math.random() * 75 : -70 - Math.random() * 50, vy: bow ? -46 - Math.random() * 60 * (.4 + slap) : -10 - Math.random() * 30, r: 2.2 + Math.random() * 4.2, l: 0, L: .5 + Math.random() * .7 }); }
+    var z = w / 1134; q.setTransform(z, 0, 0, z, 180 * z, 0); q.clearRect(-180, 0, 1134, 460);
+    // the sea itself rises and falls against the hull and hides its foot
+    q.beginPath(); for (x = 60; x <= 850; x += 10) q[x === 60 ? 'moveTo' : 'lineTo'](x, sea(x) - 7 - 11 * swell(x, t)); for (x = 850; x >= 60; x -= 10) q.lineTo(x, sea(x) + 24); q.closePath();
+    var g = q.createLinearGradient(0, 250, 0, 345); g.addColorStop(0, 'rgba(66,168,184,.92)'); g.addColorStop(1, 'rgba(40,128,152,0)'); q.fillStyle = g; q.fill();
+    strip(t, 95, 2, 9, 66, .75, 310); strip(t, 150, -12, 11, 58, 1, 0);
+    var slap = Math.max(0, Math.sin(t * 2.2));
+    if (drops.length < 130) for (i = 0; i < 1 + slap * 5; i++) { x = 745 + Math.random() * 105; drops.push({ x: x, y: sea(x) + Math.random() * 8, vx: -70 + Math.random() * 110, vy: -50 - Math.random() * 95 * (.35 + slap), r: 1.8 + Math.random() * 4, l: 0, L: .45 + Math.random() * .7 }); }
     q.fillStyle = '#fff';
-    for (i = drops.length - 1; i >= 0; i--) { d = drops[i]; d.l += dt; if (d.l > d.L) { drops.splice(i, 1); continue; } d.vy += 130 * dt; d.x += d.vx * dt; d.y += d.vy * dt; q.globalAlpha = .85 * (1 - d.l / d.L); q.beginPath(); q.arc(d.x, d.y, d.r, 0, 6.283); q.fill(); }
+    for (i = drops.length - 1; i >= 0; i--) { d = drops[i]; d.l += dt; if (d.l > d.L) { drops.splice(i, 1); continue; } d.vy += 170 * dt; d.x += d.vx * dt; d.y += d.vy * dt; q.globalAlpha = .85 * (1 - d.l / d.L); q.beginPath(); q.arc(d.x, d.y, d.r, 0, 6.283); q.fill(); }
     q.globalAlpha = 1;
   }
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }).observe(document.querySelector('.sea-lane'));
