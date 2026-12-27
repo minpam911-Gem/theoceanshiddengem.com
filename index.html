@@ -1251,7 +1251,7 @@ void main() {
         q.fillStyle = '#a77f4e'; q.fill(P); q.save(); q.clip(P); q.translate(-1.2, -1.6); q.strokeStyle = 'rgba(82,52,22,.75)'; q.lineWidth = 3.2; q.stroke(P); q.restore();      // shadow inside the groove
         q.restore();
       }
-      var g1 = m ? .150 : mid ? .24 : Math.min(.31, W * .000225), g2 = m ? .122 : mid ? .24 : g1;
+      var g1 = m ? .150 : mid ? Math.min(.24, W * .000285) : Math.min(.31, W * .000225), g2 = m ? Math.min(.122, W * .000285) : mid ? Math.min(.24, W * .000268) : g1;
       name(SAND[v ? (s ? 'vs' : 'vi') : (s ? 'es' : 'en')], m ? .340 : mid ? .345 : .335, m ? 40 : mid ? 42 : 45, g1, m ? -.06 : -.03); name(SAND[s ? 'hs' : 'hb'], m ? .572 : mid ? .568 : .624, m ? 38 : mid ? 42 : 43, g2, m ? 0 : .015);
     })();
     // Daddy 12/27: a bamboo basket boat (thung chai) half on the sand, half in the sea, like home at Doc Let
