@@ -441,6 +441,14 @@
     .lessons-cta a.alt { border: 1px solid rgba(77,208,225,.6); color: #cfeef6; }
     .logo-wrap { position: relative; display: inline-block; }
     .logo-spark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    /* Daddy 12/26 20:37: the logo jelly sleeps - bell breathes, tentacles drift; the map and the islands never bend */
+    .logo-live { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: glow 3.4s ease-in-out infinite; transition: transform .3s ease, opacity .15s ease; }
+    .logo-wrap.live { animation: logoFloat 7s ease-in-out infinite; }
+    .t-logo .logo-wrap.live img { opacity: 0; animation: none; }
+    .treasure:hover .logo-live, .treasure:focus-visible .logo-live, .treasure:hover .logo-spark, .treasure:focus-visible .logo-spark { transform: scale(1.06); }
+    .logo-spark { transition: transform .3s ease, opacity .15s ease; }
+    .treasure.is-open .logo-live, .treasure.is-open .logo-spark { opacity: 0; }
+    @keyframes logoFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
   </style>
 </head>
 <body>
@@ -533,8 +541,8 @@
             <p data-vi="Người bạn nhỏ trên màn hình máy tính, giúp bạn tập trung, dịu mắt và thư thái mỗi ngày, không làm phiền bằng thông báo.">
               A tranquil desktop companion designed for deep focus, gentle visual calm, and quiet daily reflection without intrusive notifications.
             </p>
-            <p style="font-size:13px;color:var(--text-muted);margin-top:8px" data-vi="Gem Basic miễn phí. Tải về, giải nén, mở OceanGemSilentWorld.exe. Nếu Windows báo &quot;Windows protected your PC&quot;, bấm More info &rarr; Run anyway.">
-              Gem Basic is free. Download, unzip, then open OceanGemSilentWorld.exe. If Windows shows &quot;Windows protected your PC&quot;, click More info &rarr; Run anyway.
+            <p style="font-size:13px;color:var(--text-muted);margin-top:8px" data-vi="Gem Basic miễn phí. Tải về, giải nén, mở OceanGemSilentWorld.exe. Nếu Windows báo &quot;Windows protected your PC&quot;, bấm More info &rarr; Run anyway. Đổi bé sứa: bấm chuột phải vào biểu tượng Gem cạnh đồng hồ, chọn Ocean Classic hoặc Kitty Gem.">
+              Gem Basic is free. Download, unzip, then open OceanGemSilentWorld.exe. If Windows shows &quot;Windows protected your PC&quot;, click More info &rarr; Run anyway. To change jellyfish, right-click the Gem icon near the clock and pick Ocean Classic or Kitty Gem.
             </p>
           </div>
           <div class="card-links">
@@ -983,11 +991,10 @@
     })();
   </script>
   <script>
-    // Daddy 12/24: logo stays still - gold city lights twinkle in the map, little stars sparkle inside the bell
+    // Daddy 12/24 + 12/26: gold city lights twinkle in the map, stars blink inside the bell (also when Windows animation effects are off)
     (function () {
-      var D = {"w": 690, "h": 818, "pts": [[521, 610, "g"], [365, 399, "g"], [543, 398, "g"], [353, 495, "g"], [269, 695, "g"], [317, 362, "g"], [369, 621, "g"], [374, 586, "g"], [418, 559, "g"], [389, 430, "g"], [201, 294, "g"], [332, 653, "g"], [416, 504, "g"], [370, 554, "g"], [473, 412, "g"], [337, 447, "g"], [297, 682, "g"], [253, 328, "g"], [499, 654, "g"], [551, 592, "g"], [284, 77, "s"], [183, 140, "s"], [342, 177, "s"], [161, 93, "s"], [233, 122, "s"], [167, 194, "s"], [286, 179, "s"], [349, 128, "s"]]}, cv = document.querySelector('.logo-spark'); if (!cv) return;
+      var D = {"w": 690, "h": 818, "pts": [[521, 610, "g"], [365, 399, "g"], [543, 398, "g"], [353, 495, "g"], [269, 695, "g"], [317, 362, "g"], [369, 621, "g"], [374, 586, "g"], [418, 559, "g"], [389, 430, "g"], [201, 294, "g"], [332, 653, "g"], [416, 504, "g"], [370, 554, "g"], [473, 412, "g"], [337, 447, "g"], [297, 682, "g"], [253, 328, "g"], [499, 654, "g"], [551, 592, "g"], [150, 92, "s", 0.8], [196, 60, "s", 1], [246, 46, "s", 0.75], [300, 58, "s", 1.05], [352, 82, "s", 0.8], [392, 118, "s", 1], [410, 158, "s", 0.75], [106, 128, "s", 0.9], [96, 168, "s", 0.7], [168, 120, "s", 1.1], [214, 96, "s", 0.8], [262, 118, "s", 1.25], [306, 132, "s", 0.85], [346, 120, "s", 1], [236, 140, "s", 0.7], [376, 160, "s", 0.9], [140, 160, "s", 0.75], [284, 84, "s", 0.8]]}, cv = document.querySelector('.logo-spark'); if (!cv) return;
       var img = cv.parentNode.querySelector('img'), g = cv.getContext('2d');
-      var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       var ph = D.pts.map(function (p, i) { return [Math.random() * 6.28, 0.5 + Math.random() * 0.9]; });
       function size() { var r = img.getBoundingClientRect(), k = window.devicePixelRatio || 1; cv.width = r.width * k; cv.height = r.height * k; }
       function glow(x, y, r, c, a) { var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(' + c + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + c + ',0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
@@ -1002,16 +1009,57 @@
         var W = cv.width, H = cv.height, sx = W / D.w, sy = H / D.h, s = Math.min(sx, sy);
         g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
         D.pts.forEach(function (p, i) {
-          var k = ph[i], v = Math.sin(t / 1000 * k[1] * 1.6 + k[0]); if (v <= 0) return; v = v * v * v;
+          var k = ph[i], v = Math.sin(t / 1000 * k[1] * (p[2] === 's' ? 2.1 : 1.6) + k[0]); if (v <= 0) return; v = p[2] === 's' ? v * v : v * v * v;
           var x = p[0] * sx, y = p[1] * sy;
           if (p[2] === 'g') glow(x, y, 9 * s * (0.7 + v * 0.6), '255,214,120', 0.85 * v);
-          else star(x, y, 13 * s * (0.6 + v * 0.5), 0.9 * v);
+          else star(x, y, 17 * s * p[3] * (0.45 + v * 0.65), v);
         });
-        if (!still) requestAnimationFrame(draw);
+        requestAnimationFrame(draw);
       }
       function start() { size(); requestAnimationFrame(draw); }
       if (img.complete) start(); else img.addEventListener('load', start);
       window.addEventListener('resize', size);
+    })();
+    // Daddy 12/26 20:37: the logo jelly is asleep, holding the map: bell breathes, tentacles drift with the water.
+    // Weight picture: green = breathes, red = drifts, black = never moves (whole map of Vietnam, Hoang Sa, Truong Sa, Phu Quoc, Con Dao).
+    (function () {
+      var wrap = document.querySelector('.logo-wrap'), img = wrap && wrap.querySelector('img'); if (!img) return;
+      var W8 = 'data:image/png;base64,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';
+      function go() {
+        var cv = document.createElement('canvas'); cv.className = 'logo-live'; cv.setAttribute('aria-hidden', 'true');
+        var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return;   // no WebGL: the still logo stays
+        var wt = new Image(); wt.onload = function () {
+          function sh(k, c) { var o = gl.createShader(k); gl.shaderSource(o, c); gl.compileShader(o); return o; }
+          var p = gl.createProgram();
+          gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 u;void main(){u=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'));
+          gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'precision highp float;varying vec2 u;uniform sampler2D m,w;uniform float t;' +
+            'void main(){vec2 q=u*vec2(690.,818.);vec3 k=texture2D(w,u).rgb;' +
+            'float b=sin(t*1.15-max(q.y-190.,0.)*.006);' +                                                   // slow sleeping breath, reaches the tentacles a little later
+            'vec2 d=k.g*b*vec2((q.x-255.)/180.*7.,(120.-q.y)/90.*3.5*step(q.y,200.));' +
+            'float f=q.y*.0155-t*.95;' +                                                                       // the wave runs from the bell down to the tips
+            'd+=k.r*vec2(9.*sin(f+q.x*.011)+3.6*sin(f*1.9+q.x*.02+1.3),2.5*cos(f*.8+q.x*.015));' +
+            'gl_FragColor=texture2D(m,(q-d)/vec2(690.,818.));}'));
+          gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return; gl.useProgram(p);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+          var a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+          function tex(n, im, pre) { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+            [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (x) { gl.texParameteri(gl.TEXTURE_2D, x[0], x[1]); }); }
+          tex(0, img, true); tex(1, wt, false); gl.uniform1i(gl.getUniformLocation(p, 'm'), 0); gl.uniform1i(gl.getUniformLocation(p, 'w'), 1);
+          var ut = gl.getUniformLocation(p, 't'), seen = true, last = 0, shown = false;
+          if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }).observe(wrap);
+          cv.addEventListener('webglcontextlost', function () { wrap.classList.remove('live'); cv.style.display = 'none'; });
+          function frame(n) {
+            requestAnimationFrame(frame); if (!seen || n - last < 30) return; last = n;
+            var k = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(img.offsetWidth * k), h = Math.round(img.offsetHeight * k); if (!w) return;
+            if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+            gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(ut, n / 1000); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            if (!shown) { shown = true; wrap.classList.add('live'); }
+          }
+          wrap.insertBefore(cv, img.nextSibling); requestAnimationFrame(frame);
+        }; wt.src = W8;
+      }
+      if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
     })();
   </script>
 <script>
