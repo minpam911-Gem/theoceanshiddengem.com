@@ -453,8 +453,8 @@
 <style>
 /* Daddy + Mermaid 12/26 21:26: a bay at the top of the page - cream sand, lace foam, clear shallows going down to the deep */
 .shore { position: absolute; top: 0; left: 0; width: 100%; height: 860px; pointer-events: none; z-index: -1; display: block; }
-.yacht { position: absolute; left: 70%; top: 150px; width: 150px; height: 150px; margin: -75px 0 0 -75px; pointer-events: none; z-index: -1; animation: yachtBob 9.4s ease-in-out infinite; }
-@keyframes yachtBob { 0%, 100% { transform: translate(0, 0) rotate(-3deg); } 25% { transform: translate(1.5%, -5%) rotate(1.6deg); } 50% { transform: translate(2.5%, 1.5%) rotate(3.2deg); } 75% { transform: translate(1%, -3.5%) rotate(-1.2deg); } }
+.yacht { position: absolute; left: 70%; top: 150px; width: 150px; height: 150px; margin: -75px 0 0 -75px; pointer-events: none; z-index: -1; animation: yachtBob 7s ease-in-out infinite; }
+@keyframes yachtBob { 0%, 100% { transform: translate(0, 0) rotate(-1.2deg); } 50% { transform: translate(3px, 4px) rotate(1.4deg); } }
 @media (max-width: 999px) { .yacht { left: 67%; top: 142px; width: 104px; height: 104px; margin: -52px 0 0 -52px; } }
 @media (max-width: 599px) { .yacht { left: 72.5%; top: 108px; width: 72px; height: 72px; margin: -36px 0 0 -36px; } }
 @media (prefers-reduced-motion: reduce) { .yacht { animation: none; } }
@@ -485,7 +485,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       <div class="tre"><div class="pic">⭐</div><b data-vi="Sao vàng">Gold Star</b><small data-vi="1 bài đúng">1 right answer</small></div>
       <div class="tre"><div class="pic"><span class="pearl"></span></div><b data-vi="Ngọc trai">Pearl</b><small data-vi="Mỗi lần lên cấp">Earned on every level up</small></div>
       <div class="tre"><div class="pic">🐚</div><b data-vi="Vỏ ốc">Seashell</b><small data-vi="5 sao = lên cấp">5 stars = level up</small></div>
-      <div class="tre"><div class="pic"><img src="rewards/diamond.png" alt="" loading="lazy"></div><b data-vi="Kim cương">Diamond</b><small data-vi="50 ngọc trai = 1 kim cương">50 pearls = 1 diamond</small></div>
+      <div class="tre"><div class="pic"><img src="rewards/diamond_clear.webp" alt="" loading="lazy"></div><b data-vi="Kim cương">Diamond</b><small data-vi="50 ngọc trai = 1 kim cương">50 pearls = 1 diamond</small></div>
       <div class="tre"><div class="pic"><img src="rewards/mush.webp" alt="" loading="lazy"></div><b data-vi="Nấm phát sáng">Glow Mushroom</b><small data-vi="Đổi 10 ngọc trai">Trade 10 pearls</small></div>
       <div class="tre"><div class="pic"><img src="rewards/shells.webp" alt="" loading="lazy"></div><b data-vi="Vỏ sò biển">Sea Shells</b><small data-vi="Đổi 8 ngọc trai">Trade 8 pearls</small></div>
       <div class="tre"><div class="pic"><img src="rewards/star.webp" alt="" loading="lazy"></div><b data-vi="Sao biển">Starfish</b><small data-vi="Đổi 6 ngọc trai">Trade 6 pearls</small></div>
@@ -500,14 +500,14 @@ header { margin-top: 62px; border-bottom-color: transparent; }
   <div class="lang-switch" role="group" aria-label="Language"><span class="globe" aria-hidden="true">🌍</span><button type="button" data-lang="en">EN</button><button type="button" data-lang="vi">VI</button></div>
   <header>
     <div class="treasures">
-      <button class="treasure t-side t-scroll" type="button" data-big="scroll_open.png?v=qr8" data-alt="OceanGemMath QR code" aria-label="Show the OceanGemMath QR code">
+      <button class="treasure t-side t-scroll" type="button" data-big="scroll_open.png?v=qr9" data-alt="OceanGemMath QR code" aria-label="Show the OceanGemMath QR code">
         <img src="scroll_closed.png" alt="" />
         <span class="hint" data-vi="OceanGemMath">OceanGemMath</span>
       </button>
-      <button class="treasure t-logo" type="button" data-big="center_qr.png?v=qr4" data-alt="OceanGemHomePage QR code to open theoceanshiddengem.com on your phone" aria-label="Show the OceanGemHomePage QR code">
+      <button class="treasure t-logo" type="button" data-big="center_qr.png?v=qr5" data-alt="OceanGemHomePage QR code to open theoceanshiddengem.com on your phone" aria-label="Show the OceanGemHomePage QR code">
         <span class="logo-wrap"><img src="logo.png?v=vn2" alt="The Ocean's Hidden Gem logo: glowing jellyfish over the map of Vietnam" /><canvas class="logo-spark" aria-hidden="true"></canvas></span>
       </button>
-      <button class="treasure t-side t-diamond" type="button" data-big="diamond_qr.png?v=qr4" data-alt="OceanGemSilentWorld QR code inside Gem's pearl shell" aria-label="Show the OceanGemSilentWorld QR code">
+      <button class="treasure t-side t-diamond" type="button" data-big="diamond_qr.png?v=qr5" data-alt="OceanGemSilentWorld QR code inside Gem's pearl shell" aria-label="Show the OceanGemSilentWorld QR code">
         <span class="side-spin-box"><canvas id="sideSpin"></canvas></span>
         <span class="hint" data-vi="OceanGemSilentWorld">OceanGemSilentWorld</span>
       </button>
@@ -836,21 +836,14 @@ header { margin-top: 62px; border-bottom-color: transparent; }
   // Daddy 12/22 20:52-20:56: the little diamond turns round slowly on the spot (~12 s), logo colours, soft facet lines, sparkle
   (function(){
     const cv = document.getElementById('sideSpin'); if (!cv) return;
-    const ctx = cv.getContext('2d'), N = 8, PHI = 0.31, HC = 0.42, HP = 1.19, TR = 0.52;
-    const PAL = [[6, 52, 98], [18, 110, 170], [56, 186, 234], [140, 232, 252], [222, 251, 255], [255, 255, 255]];
-    const pal = (v) => { v = Math.max(0, Math.min(1, v)) * (PAL.length - 1); const i = Math.min(Math.floor(v), PAL.length - 2), f = v - i, A = PAL[i], B = PAL[i + 1];
-      return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]; };
-    const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
-    const L = norm([-0.55, -0.6, -0.6]), Hh = norm([L[0], L[1], L[2] - 1]);
-    const P = (r, y, a) => [r * Math.cos(a), y, r * Math.sin(a)], faces = [];
-    for (let i = 0; i < N; i++) { const a0 = i / N * 2 * Math.PI, a1 = (i + 1) / N * 2 * Math.PI;
-      faces.push([P(TR, -HC, a0), P(TR, -HC, a1), P(1, 0, a1), P(1, 0, a0)], [P(1, 0, a0), P(1, 0, a1), [0, HP, 0]], [P(TR, -HC, a0), P(TR, -HC, a1), [0, -HC, 0]]); }
-    let spark = 0, sparkF = -1;
+    const ctx = cv.getContext('2d'), FW = 300, FH = 215, gem = new Image();
+    const STARS = [[.30, .17, .8], [.55, .09, .7], [.73, .23, 1.05], [.15, .40, .85], [.42, .37, 1.15], [.62, .45, .8], [.86, .41, .9], [.35, .63, .8], [.57, .70, 1], [.50, .87, .6]], SPH = STARS.map(() => [Math.random() * 6.28, 0.5 + Math.random() * 0.9]);
+    gem.src = 'rewards/diamond_spin36.webp';   // Daddy 12/27: new clear diamond (Mermaid's design) - 36 frames = 1/8 turn, same 12 s spin
     const frame = (t) => {
       const rr = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (Math.abs(cv.width - rr.width * dpr) > 2 || Math.abs(cv.height - rr.height * dpr) > 2) { cv.width = Math.max(2, rr.width * dpr); cv.height = Math.max(2, rr.height * dpr); }
       const W = cv.width; if (W < 8) { requestAnimationFrame(frame); return; }
-      const cx = W / 2, cy = W / 2, gy = W * 0.42, R = W * 0.30;
+      const cx = W / 2, cy = W / 2;
       ctx.clearRect(0, 0, W, W);
       // still halo + 8 soft rays behind (long on the 4 main directions, short on the diagonals)
       const hg = ctx.createRadialGradient(cx, cy, 0, cx, cy, W * 0.42); hg.addColorStop(0, 'rgba(120,215,245,.45)'); hg.addColorStop(1, 'rgba(120,215,245,0)');
@@ -858,28 +851,13 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       for (let i = 0; i < 8; i++) { const an = (i * 45 - 90) * Math.PI / 180, Lr = (i % 2 ? 0.36 : 0.49) * W, w0 = W * 0.022;
         ctx.beginPath(); ctx.moveTo(cx - Math.sin(an) * w0, cy + Math.cos(an) * w0); ctx.lineTo(cx + Math.cos(an) * Lr, cy + Math.sin(an) * Lr); ctx.lineTo(cx + Math.sin(an) * w0, cy - Math.cos(an) * w0);
         ctx.closePath(); ctx.fillStyle = 'rgba(200,240,255,' + (i % 2 ? .35 : .55) + ')'; ctx.fill(); }
-      const th = (t / 1000) * (2 * Math.PI / 12), c = Math.cos(th), s_ = Math.sin(th), cp = Math.cos(PHI), sp = Math.sin(PHI);
-      const tf = (p) => { const x = p[0] * c + p[2] * s_, z = -p[0] * s_ + p[2] * c, y = p[1]; return [x, y * cp - z * sp, y * sp + z * cp]; };
-      if (Math.random() < 0.06) { sparkF = Math.floor(Math.random() * faces.length); spark = 1; } spark *= 0.93;
-      faces.map((f, k) => { const q = f.map(tf), u = [q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]], v = [q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]];
-          let n = norm([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]);
-          if (n[0] * q[0][0] + n[1] * q[0][1] + n[2] * q[0][2] < 0) n = [-n[0], -n[1], -n[2]];
-          return { q, n, k, z: q.reduce((m, w) => m + w[2], 0) / q.length }; })
-        .sort((A, B) => B.z - A.z)
-        .forEach((F) => { const front = F.n[2] < 0, lit = Math.max(0, -(F.n[0] * L[0] + F.n[1] * L[1] + F.n[2] * L[2]));
-          const spec = Math.pow(Math.max(0, -(F.n[0] * Hh[0] + F.n[1] * Hh[1] + F.n[2] * Hh[2])), 14);
-          const base = (0.15 + 0.85 * lit) * (0.75 + 0.5 * ((F.k * 0.618) % 1)), w = Math.min(1, spec * 1.1 + (F.k === sparkF ? spark : 0)), col = pal(0.16 + base * 0.74 + w * 0.6);
-          ctx.beginPath(); F.q.forEach((p, j) => { const X = cx + p[0] * R, Y = gy + p[1] * R; j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.closePath();
-          ctx.fillStyle = 'rgba(' + (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0) + ',' + (front ? .86 : .97) + ')'; ctx.fill();
-          if (front) { ctx.strokeStyle = 'rgba(242,253,255,' + (0.30 + 0.45 * lit) + ')'; ctx.lineWidth = Math.max(1, W / 130); ctx.stroke(); } });
-      { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const cg = ctx.createRadialGradient(cx, gy + R * 0.12, 0, cx, gy + R * 0.12, R * 0.75); cg.addColorStop(0, 'rgba(160,244,255,.30)'); cg.addColorStop(1, 'rgba(150,240,255,0)'); ctx.fillStyle = cg; ctx.fillRect(0, 0, W, W); ctx.restore(); }   // Daddy 12/23: glow from the heart
-      const pr = R * 0.13, py = gy + R * 0.16; ctx.beginPath(); ctx.arc(cx, py, pr, 0, 7); ctx.fillStyle = 'rgba(235,242,250,.95)'; ctx.fill();
-      [[0.40, 0.33, 0], [0.62, 0.40, .37], [0.50, 0.55, .71], [0.33, 0.44, .53]].forEach((p) => {
-        const a = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (t / 4000 + p[2]))), 6); if (a < 0.02) return;
-        const x = W * p[0], y = W * p[1], Ls = W * 0.08 * (0.5 + a);
-        ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#fff'; ctx.shadowColor = '#bff3ff'; ctx.shadowBlur = Ls * 0.6;
-        ctx.beginPath(); ctx.moveTo(x, y - Ls); ctx.lineTo(x + Ls * .16, y); ctx.lineTo(x, y + Ls); ctx.lineTo(x - Ls * .16, y); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(x - Ls, y); ctx.lineTo(x, y - Ls * .16); ctx.lineTo(x + Ls, y); ctx.lineTo(x, y + Ls * .16); ctx.closePath(); ctx.fill(); ctx.restore(); });
+      if (gem.naturalWidth) { const k = Math.floor(t / 1500 * 36) % 36, gw = W * 0.74, gh = gw * FH / FW; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(gem, k % 6 * FW, Math.floor(k / 6) * FH, FW, FH, cx - gw / 2, cy - gh * 0.5, gw, gh); }
+      // Daddy 12/27: stars bling inside the diamond, blinking like the ones in the logo jelly's bell
+      STARS.forEach((p, i) => { let v = Math.sin(t / 1000 * SPH[i][1] * 2.1 + SPH[i][0]); if (v <= 0) return; v *= v;
+        const gw_ = W * 0.74, gh_ = gw_ * FH / FW, x = cx + (p[0] - .5) * gw_, y = cy + (p[1] - .5) * gh_, r = W * 0.078 * p[2] * (0.45 + v * 0.65), q = r * 0.45;
+        const gr = ctx.createRadialGradient(x, y, 0, x, y, r * 1.4); gr.addColorStop(0, 'rgba(150,220,255,' + v * 0.75 + ')'); gr.addColorStop(1, 'rgba(150,220,255,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r * 1.4, 0, 6.283); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,' + v + ')'; ctx.beginPath(); for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4, L = k % 2 ? r * .13 : r; ctx.lineTo(x + Math.cos(an) * L, y + Math.sin(an) * L); } ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,' + v + ')'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(0.6, r * 0.06); ctx.beginPath(); ctx.moveTo(x - q, y - q); ctx.lineTo(x + q, y + q); ctx.moveTo(x + q, y - q); ctx.lineTo(x - q, y + q); ctx.stroke(); });
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
@@ -1188,11 +1166,10 @@ void main() {
   }
   // Daddy 12/27: the basket boat sits half on the sand, half in the sea
   if (p.y < B + D + 30.) {
-    float ph = n(vec2(T.x * .004, 3.)) * 2.6, up = sin(t * .52 + ph) * .55 + sin(t * 1.35 + ph) * .45, ro = .075 * sin(t * 1.35 + ph - .9) + .03 * sin(t * .52 + ph);      // lifts as the wash comes in, then rocks
-    vec2 pb = p - T.xy; pb.y += up * T.z * .085; pb = vec2(cos(ro) * pb.x + sin(ro) * pb.y, cos(ro) * pb.y - sin(ro) * pb.x); vec2 bq = pb / vec2(T.z, T.z * .60); pb += T.xy; float be = length(bq) + (n(vec2(atan(bq.y, bq.x) * 5., t * .35)) - .5) * .13, lap = .5 + .5 * sin(t * .9);
+    vec2 bq = (p - T.xy) / vec2(T.z, T.z * .60); float be = length(bq) + (n(vec2(atan(bq.y, bq.x) * 5., t * .35)) - .5) * .13, lap = .5 + .5 * sin(t * .9);
     float inW = smoothstep(-1., 5. * S, d);
     col = mix(col, vec3(.985, .985, .965), inW * (1. - smoothstep(1.10, 1.20 + .08 * lap, be)) * .85);      // foam hugging the hull
-    vec4 bt = texture2D(J, vec2(pb.x / R.x, pb.y / (B + D + 30.))); col = col * (1. - bt.a) + bt.rgb;
+    vec4 bt = texture2D(J, vec2(x / R.x, p.y / (B + D + 30.))); col = col * (1. - bt.a) + bt.rgb;
     float low = smoothstep(.70, 1.0, bq.y + abs(bq.x) * .25) * bt.a * inW; col = mix(col, vec3(.42, .66, .64), low * .55);      // the wet foot of the hull
   }
   gl_FragColor = vec4(col * al, al);
