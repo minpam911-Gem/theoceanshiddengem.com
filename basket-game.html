@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Thúng Chai Hứng Sò</title>
+<link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="claude:search" content="A calm children's multiplication game in Vietnamese and English. The player drags a woven basket boat across the sea to catch the falling shell that shows the right answer; ten right answers fill the boat with pearls. Times tables 2 to 10 or mixed. Also called a times table catching game.">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0b4a66;font-family:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;color:#fff;touch-action:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.top{position:fixed;left:0;right:0;top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#q{font-size:clamp(38px,8vmin,64px);font-weight:800;color:#0a3d57;background:rgba(255,253,244,.94);padding:2px 30px 6px;border-radius:26px;box-shadow:0 5px 18px rgba(8,50,72,.28);white-space:nowrap}
+#hint{min-height:30px;font-size:clamp(17px,3vmin,24px);font-weight:700;color:#0a3d57;background:rgba(255,253,244,.88);border-radius:16px;padding:3px 16px;opacity:0;transition:opacity .25s}
+#hint.on{opacity:1}
+#pearls{display:flex;gap:5px}
+#pearls i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.28);border:1.5px solid rgba(255,255,255,.75)}
+#pearls i.on{background:radial-gradient(circle at 34% 30%,#fff 12%,#ffe9f0 45%,#d8b9d0);border-color:#fff;box-shadow:0 0 9px #fff}
+.side{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;display:flex;flex-direction:column;gap:8px}
+button{font:inherit;border:0;cursor:pointer;color:inherit}
+.side a{display:flex;align-items:center;justify-content:center;text-decoration:none}.side button,.side a{width:46px;height:46px;border-radius:15px;background:rgba(9,58,82,.78);font-size:17px;font-weight:700}
+.side{z-index:3}.panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,44,66,.45);padding:16px}
+.panel[hidden]{display:none}
+.card{background:#fffdf4;color:#0a3d57;border-radius:28px;padding:24px 26px;max-width:440px;width:100%;text-align:center;box-shadow:0 14px 50px rgba(0,30,50,.4);max-height:94vh;overflow:auto}
+h1{font-size:29px;line-height:1.15;margin-bottom:8px}.card p{font-size:18px;line-height:1.45;margin-bottom:14px}
+.tb{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:16px}
+.tb button{height:52px;border-radius:15px;background:#d9f1f2;font-size:20px;font-weight:800}
+.tb button[aria-pressed=true]{background:#147d96;color:#fff}
+.go{background:#e8623f;color:#fff;font-size:23px;font-weight:800;padding:13px 40px;border-radius:20px}
+button:focus-visible{outline:4px solid #ffb347;outline-offset:2px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><div id="q" hidden></div><div id="pearls"></div><div id="hint" role="status"></div></div>
+<div class="side"><a id="back" href="./" aria-label="THE OCEAN'S HIDDEN GEM">🏠</a><button id="home" aria-label="Chọn bảng nhân">×</button><button id="lang" aria-label="Language">EN</button><button id="snd" aria-label="Sound">🔊</button></div>
+<div class="panel" id="panel"><div class="card">
+<h1 id="h"></h1><p id="p"></p><div class="tb" id="tb"></div><button class="go" id="go"></button>
+</div></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},c=$('c'),g=c.getContext('2d'),W,H,K,sea,bw;
+var L='vi',T={vi:{h:'Thúng Chai Hứng Sò',p:'Kéo chiếc thúng để hứng con sò có đáp án đúng. Hứng 10 con là đầy thúng ngọc!',go:'Ra khơi!',mix:'Trộn',win:'Đầy thúng ngọc rồi! 🎉',wp:function(m){return m?'Giỏi quá! Lần này hứng lộn '+m+' con thôi. Chèo thêm chuyến nữa nha?':'Mười con đúng hết mười! Chèo thêm chuyến nữa nha?'},again:'Chèo tiếp!',ok:['Đúng rồi!','Giỏi quá!','Hay quá!','Ngọc nè!']},
+en:{h:'Basket Boat Catch',p:'Drag the basket boat to catch the shell with the right answer. Catch 10 to fill it with pearls!',go:'Set sail!',mix:'Mix',win:'A boat full of pearls! 🎉',wp:function(m){return m?'Great job! Only '+m+' mixed up this time. One more trip?':'Ten out of ten! One more trip?'},again:'Sail again!',ok:['Yes!','Good job!','Wonderful!','A pearl!']}};
+var tbl=0,play=false,won=false,x=0,tx=0,shells=[],sparks=[],score=0,miss=0,a=2,b=2,ans=4,shake=0,wait=0,last=0,lastKey='',keys={},hintT=0,mute=false,ac;
+var COL=[['#ffc9d6','#e8799a'],['#ffdfa8','#ee9f3f'],['#c9ecd2','#4fae83'],['#d6d2fb','#8a7fdd']];
+function size(){W=innerWidth;H=innerHeight;K=Math.min(devicePixelRatio||1,2);c.width=W*K;c.height=H*K;sea=H*.74;bw=Math.max(118,Math.min(190,W*.2));x=Math.max(bw/2,Math.min(W-bw/2,x||W/2));tx=x}
+addEventListener('resize',function(){size();place()});
+function ri(n){return Math.floor(Math.random()*n)}
+function r(){return Math.min(W/9.4,H*.075,52)}
+function place(){shells.forEach(function(s){s.x=W*(s.i+.5)/4})}
+function next(){var k;do{a=tbl||2+ri(9);b=1+ri(10);k=a+'x'+b}while(k===lastKey);lastKey=k;ans=a*b;
+  var set=[ans],pool=[ans+a,ans-a,ans+b,ans-b,ans+1,ans-1,ans+2,ans+10,ans-2].filter(function(v){return v>0&&v!==ans});
+  while(set.length<4){var v=pool.splice(ri(pool.length),1)[0];if(v===undefined)v=ans+set.length+10;if(set.indexOf(v)<0)set.push(v)}
+  set.sort(function(){return Math.random()-.5});$('q').textContent=a+' × '+b+' = ?';$('q').hidden=false;hint('');drop(set)}
+function drop(set){var o=[0,1,2,3].sort(function(){return Math.random()-.5});shells=set.map(function(v,i){return{i:i,v:v,x:0,y:-r()*1.2-o[i]*H*.13,ph:Math.random()*6,off:false,fade:1}});place()}
+function hint(t){$('hint').textContent=t;$('hint').classList.toggle('on',!!t)}
+function pearls(){var h='';for(var i=0;i<10;i++)h+='<i class="'+(i<score?'on':'')+'"></i>';$('pearls').innerHTML=h}
+function tone(fs,v){if(mute)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();fs.forEach(function(f,i){var o=ac.createOscillator(),n=ac.createGain(),t=ac.currentTime+i*.1;o.type='sine';o.frequency.value=f;n.gain.setValueAtTime(0,t);n.gain.linearRampToValueAtTime(v,t+.02);n.gain.exponentialRampToValueAtTime(.0008,t+.45);o.connect(n);n.connect(ac.destination);o.start(t);o.stop(t+.5)})}catch(e){}}
+function good(s){score++;pearls();$('q').textContent=a+' × '+b+' = '+ans;hint(T[L].ok[ri(4)]);tone([523,659,784],.13);for(var i=0;i<16;i++)sparks.push({x:s.x,y:s.y,vx:(Math.random()-.5)*260,vy:-60-Math.random()*230,l:1});shells=[];wait=score>=10?1.4:1.25}
+function bad(s){miss++;shake=.45;s.off=true;s.vx=(s.x<x?-1:1)*150;s.vy=-210;tone([262,220],.09);
+  var t=[],n=Math.min(a,b),m=Math.max(a,b);for(var i=0;i<n;i++)t.push(m);if(n===1){t=[];for(i=0;i<m;i++)t.push(1)}hint(a+' × '+b+' = '+t.join(' + '))}
+function scallop(s){var R=r(),co=COL[s.i],i;g.save();g.translate(s.x,s.y);g.rotate(Math.sin(s.ph)*.09);g.globalAlpha=s.fade;
+  g.shadowColor='rgba(8,50,72,.3)';g.shadowBlur=10;g.shadowOffsetY=5;g.fillStyle=co[1];g.beginPath();g.roundRect(-R*.36,R*.68,R*.72,R*.34,R*.12);g.fill();
+  g.beginPath();g.moveTo(-R*.3,R*.86);g.quadraticCurveTo(-R*1.12,R*.42,-R*1.08,-R*.16);
+  for(i=0;i<6;i++){var t0=Math.PI*(1+i/6)+.0,t1=Math.PI*(1+(i+1)/6),tm=(t0+t1)/2;g.quadraticCurveTo(Math.cos(tm)*R*1.3,Math.sin(tm)*R*1.18-R*.16,Math.cos(t1)*R*1.08,Math.sin(t1)*R*.95-R*.16)}
+  g.quadraticCurveTo(R*1.12,R*.42,R*.3,R*.86);g.closePath();var f=g.createLinearGradient(0,-R,0,R);f.addColorStop(0,'#fffaf3');f.addColorStop(.55,co[0]);f.addColorStop(1,co[1]);g.fillStyle=f;g.fill();g.shadowColor='transparent';
+  g.strokeStyle=co[1];g.lineWidth=R*.045;g.stroke();g.globalAlpha=s.fade*.45;for(i=1;i<6;i++){var t=Math.PI*(1+i/6);g.beginPath();g.moveTo(0,R*.82);g.lineTo(Math.cos(t)*R*.95,Math.sin(t)*R*.84-R*.16);g.stroke()}
+  g.globalAlpha=s.fade;g.font='800 '+R*.82+'px ui-rounded,"Segoe UI",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=R*.2;g.lineJoin='round';g.strokeStyle='#fffdf6';g.strokeText(s.v,0,0);g.fillStyle='#0a3d57';g.fillText(s.v,0,0);g.restore()}
+function wave(y,am,sp,ph,col,t){g.fillStyle=col;g.beginPath();g.moveTo(0,H);for(var i=0;i<=W+12;i+=12)g.lineTo(i,y+Math.sin(i*.011+t*sp+ph)*am+Math.sin(i*.027-t*sp*.7)*am*.35);g.lineTo(W,H);g.closePath();g.fill()}
+function hills(t){var f=g.createLinearGradient(0,0,0,sea);f.addColorStop(0,'#6fc3e6');f.addColorStop(.6,'#bfe6ea');f.addColorStop(1,'#ffe6bd');g.fillStyle=f;g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(255,255,255,.75)';[[.16,.3,1],[.55,.2,.75],[.84,.38,1.1]].forEach(function(o,i){var X=((o[0]*W+t*(3+i))%(W+240))-120,Y=o[1]*sea,z=o[2]*30;g.beginPath();g.ellipse(X,Y,z*2,z*.55,0,0,7);g.ellipse(X-z*.6,Y-z*.35,z*.75,z*.55,0,0,7);g.ellipse(X+z*.5,Y-z*.5,z*.95,z*.7,0,0,7);g.fill()});
+  g.fillStyle='#8cb9ae';g.beginPath();g.moveTo(0,sea+20);g.lineTo(0,sea-H*.09);g.bezierCurveTo(W*.1,sea-H*.17,W*.2,sea-H*.15,W*.32,sea-H*.07);g.bezierCurveTo(W*.45,sea-H*.12,W*.55,sea-H*.02,W*.68,sea+20);g.fill();
+  g.fillStyle='#5f9d86';g.beginPath();g.moveTo(0,sea+20);g.lineTo(0,sea-H*.04);g.bezierCurveTo(W*.12,sea-H*.1,W*.24,sea-H*.04,W*.4,sea+20);g.fill()}
+function boat(t){var a_=bw/2,b_=a_*.26,d=a_*.62,y=sea+H*.055+Math.sin(t*1.6)*4,i,f;g.save();g.translate(x+(shake>0?Math.sin(shake*60)*7:0),y);g.rotate(Math.sin(t*1.2)*.03+(tx-x)*.0007);
+  g.fillStyle='#4a2d14';g.beginPath();g.ellipse(0,0,a_,b_,0,0,7);g.fill();
+  g.save();g.beginPath();g.ellipse(0,0,a_*.96,b_*.95,0,0,7);g.clip();for(i=0;i<score;i++){var px=((i*37)%17/17-.5)*a_*1.35,py=b_*.42-((i*5)%4)*b_*.2;f=g.createRadialGradient(px-3,py-3,1,px,py,a_*.13);f.addColorStop(0,'#fff');f.addColorStop(.6,'#ffe6ef');f.addColorStop(1,'#cfa9c4');g.fillStyle=f;g.beginPath();g.arc(px,py,a_*.125,0,7);g.fill()}g.restore();
+  function hull(){g.beginPath();g.moveTo(-a_,0);g.bezierCurveTo(-a_*.96,d*.9,-a_*.5,d*1.25,0,d*1.25);g.bezierCurveTo(a_*.5,d*1.25,a_*.96,d*.9,a_,0);g.ellipse(0,0,a_,b_,0,0,Math.PI);g.closePath()}
+  hull();f=g.createLinearGradient(-a_,0,a_,0);f.addColorStop(0,'#8a5a2c');f.addColorStop(.3,'#cb9656');f.addColorStop(1,'#6b431f');g.fillStyle=f;g.fill();g.save();hull();g.clip();g.lineWidth=1.6;for(i=-14;i<=14;i++){g.strokeStyle=i%2?'rgba(58,33,12,.45)':'rgba(255,220,165,.35)';g.beginPath();g.moveTo(i*a_*.14-a_*.4,0);g.lineTo(i*a_*.14+a_*.4,d*1.4);g.moveTo(i*a_*.14+a_*.4,0);g.lineTo(i*a_*.14-a_*.4,d*1.4);g.stroke()}g.restore();
+  g.strokeStyle='#6d431d';g.lineWidth=a_*.1;g.beginPath();g.ellipse(0,0,a_*.98,b_*.97,0,0,7);g.stroke();g.strokeStyle='#dcae6e';g.lineWidth=a_*.06;g.stroke();g.restore();return y}
+function frame(n){requestAnimationFrame(frame);var t=n/1000,dt=Math.min(.05,last?t-last:0);last=t;
+  if(keys.ArrowLeft)tx-=dt*W*.8;if(keys.ArrowRight)tx+=dt*W*.8;tx=Math.max(bw/2,Math.min(W-bw/2,tx));x+=(tx-x)*Math.min(1,dt*13);if(shake>0)shake-=dt;
+  hills(t);wave(sea,5,.8,0,'#58b9c4',t);wave(sea+H*.045,6,1,2,'#2f9fb3',t);
+  var by=sea+H*.055,v=H*.12;
+  if(play){if(wait>0){wait-=dt;if(wait<=0){if(score>=10)finish();else next()}}
+    var alive=false;shells.slice().forEach(function(s){s.ph+=dt*2;if(s.off){s.vy+=dt*520;s.x+=s.vx*dt;s.y+=s.vy*dt;s.fade=Math.max(0,s.fade-dt*1.3);return}
+      s.y+=v*dt;if(wait<=0&&s.y>by-r()*.9&&s.y<by+r()*.5&&Math.abs(s.x-x)<bw*.5){if(s.v===ans)good(s);else bad(s)}
+      if(!s.off&&s.y>H+r()*1.3)s.gone=true;if(!s.off&&!s.gone)alive=true});
+    if(shells.length&&!alive&&wait<=0)drop(shells.map(function(s){return s.v}))}
+  shells.forEach(scallop);boat(t);wave(sea+H*.12,6,1.2,4,'rgba(22,126,152,.86)',t);wave(sea+H*.185,6,.9,1,'rgba(12,90,118,.92)',t);
+  sparks=sparks.filter(function(p){p.l-=dt*1.1;p.vy+=dt*420;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0)return false;g.globalAlpha=p.l;g.fillStyle='#fff7dc';g.beginPath();g.arc(p.x,p.y,4.5,0,7);g.fill();g.globalAlpha=1;return true})}
+function text(w){var o=T[L];document.documentElement.lang=L;document.title=o.h;$('h').textContent=w?o.win:o.h;$('p').textContent=w?o.wp(miss):o.p;$('go').textContent=w?o.again:o.go;$('lang').textContent=L==='vi'?'EN':'VI';
+  $('tb').innerHTML='';[2,3,4,5,6,7,8,9,10,0].forEach(function(k){var e=document.createElement('button');e.textContent=k?'× '+k:o.mix;e.setAttribute('aria-pressed',k===tbl);e.onclick=function(){tbl=k;text(won)};$('tb').appendChild(e)})}
+function finish(){play=false;won=true;shells=[];$('q').hidden=true;hint('');text(true);$('panel').hidden=false;tone([523,659,784,1047],.13)}
+$('go').onclick=function(){score=0;miss=0;won=false;play=true;wait=0;pearls();$('panel').hidden=true;tone([392,523],.08);next()};
+$('home').onclick=function(){play=false;won=false;shells=[];$('q').hidden=true;hint('');text(false);$('panel').hidden=false};
+$('lang').onclick=function(){L=L==='vi'?'en':'vi';text(won)};$('snd').onclick=function(){mute=!mute;this.textContent=mute?'🔇':'🔊'};
+c.addEventListener('pointerdown',function(e){tx=e.clientX});c.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.buttons||e.pressure)tx=e.clientX});
+addEventListener('keydown',function(e){keys[e.key]=1});addEventListener('keyup',function(e){keys[e.key]=0});
+try{L=localStorage.getItem('ohg_lang')==='en'?'en':'vi'}catch(e){}size();text(false);pearls();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
