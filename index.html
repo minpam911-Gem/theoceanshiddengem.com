@@ -456,6 +456,7 @@
 .sea-lane { position: absolute; top: 0; left: 0; width: 100%; height: 420px; overflow: hidden; pointer-events: none; z-index: -1; }
 .yacht { position: absolute; left: 0; top: 0; width: 256px; will-change: transform; }
 .yacht img { display: block; width: 100%; height: auto; transform-origin: 55% 80%; animation: yachtBob 7.6s ease-in-out infinite; }
+.yacht canvas { position: absolute; left: 0; top: 0; width: 100%; height: 112%; }
 @keyframes yachtBob { 0%, 100% { transform: translate(0, 0) rotate(-1.1deg); } 25% { transform: translate(0, -2.6%) rotate(.5deg); } 50% { transform: translate(0, .8%) rotate(1.2deg); } 75% { transform: translate(0, -1.8%) rotate(-.4deg); } }
 @media (max-width: 999px) { .yacht { width: 178px; } }
 @media (max-width: 599px) { .yacht { width: 134px; } }
@@ -467,7 +468,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
 </head>
 <body>
 <canvas class="shore" aria-hidden="true"></canvas>
-<div class="sea-lane" aria-hidden="true"><div class="yacht"><img src="yacht_california.webp?v=1" width="900" height="380" alt=""></div></div>
+<div class="sea-lane" aria-hidden="true"><div class="yacht"><img src="yacht_california.webp?v=2" width="900" height="374" alt=""><canvas></canvas></div></div>
   <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">&#9776;</button>
   <div class="menu-shade" id="menuShade"></div>
   <nav class="menu-panel" id="menuPanel" aria-label="Menu">
@@ -1098,7 +1099,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
   var y = document.querySelector('.yacht'), run = null, lastW = 0; if (!y) return;
   function sail() {
     var W = document.documentElement.clientWidth; if (W === lastW) return; lastW = W;
-    var w = y.offsetWidth, h = w * 380 / 900, m = W < 600, K = [], i, N = 16, top = m ? 86 : W < 1000 ? 92 : 94, dip = m ? 12 : 10;
+    var w = y.offsetWidth, h = w * 374 / 900, m = W < 600, K = [], i, N = 16, top = m ? 86 : W < 1000 ? 92 : 94, dip = m ? 12 : 10;
     function at(u) { var x = -w + (W + w) * u, c = (x + w / 2) / W * 2 - 1; return 'translate3d(' + x.toFixed(1) + 'px,' + (top + dip * Math.min(1.4, c * c)).toFixed(1) + 'px,0) rotate(' + (-3.5 + 3 * Math.max(-1.2, Math.min(1.2, c))).toFixed(2) + 'deg)'; }
     if (!y.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { y.style.transform = at(.68); return; }
     for (i = 0; i <= N; i++) K.push({ transform: at(i / N) });
@@ -1106,6 +1107,31 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     var T = (44 + W / 40) * 1000; run = y.animate(K, { duration: T, iterations: Infinity }); run.currentTime = p * T;
   }
   sail(); window.addEventListener('resize', sail);
+
+  // Daddy 12/27: waves slap along the side of the yacht - foam runs from the bow to the stern, spray at the bow
+  var c = y.querySelector('canvas'), q = c.getContext('2d'), drops = [], last = 0, seen = true, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LINE = [[52, 256], [90, 266], [200, 279], [320, 294], [440, 305], [560, 313], [680, 312], [770, 304], [836, 300]];      // the waterline in the picture, 900 x 380
+  function at(u) { var f = Math.max(0, Math.min(.9999, u)) * (LINE.length - 1), i = f | 0, k = f - i; return [LINE[i][0] + (LINE[i + 1][0] - LINE[i][0]) * k, LINE[i][1] + (LINE[i + 1][1] - LINE[i][1]) * k]; }
+  function swell(u, t) { return .5 * Math.sin(u * 23 + t * 2.5) + .3 * Math.sin(u * 41 + t * 3.7 + 1.3) + .2 * Math.sin(u * 71 + t * 5.1 + 4); }      // crests travel towards the stern
+  function ribbon(t, up, lift, down, col, ph) {
+    var i, N = 72, p, w; q.beginPath();
+    for (i = 0; i <= N; i++) { p = at(i / N); w = swell(i / N, t + ph); q[i ? 'lineTo' : 'moveTo'](p[0], p[1] + 7 - up - lift * Math.max(-.35, w)); }
+    for (i = N; i >= 0; i--) { p = at(i / N); w = swell(i / N * 1.2 + .3, t * .8 + ph); q.lineTo(p[0], p[1] + 7 + down * (.75 + .6 * w) * Math.min(1, i / N * 6 + .3)); }
+    q.closePath(); q.fillStyle = col; q.fill();
+  }
+  function wave(n) {
+    requestAnimationFrame(wave); if (!seen || (!still && n - last < 32) || (still && last)) return; var dt = Math.min(.1, (n - last) / 1000), t = n / 1000, i, d; last = n;
+    var K = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(c.offsetWidth * K), h = Math.round(c.offsetHeight * K); if (w < 4) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    q.setTransform(w / 900, 0, 0, w / 900, 0, 0); q.clearRect(0, 0, 900, 440);
+    ribbon(t, 2, 13, 17, 'rgba(58,160,178,.55)', .5); ribbon(t, 1, 12, 9, 'rgba(255,255,255,.80)', 0); ribbon(t, -7, 6, 15, 'rgba(226,248,250,.42)', 1.7);
+    var slap = Math.max(0, Math.sin(t * 1.7)); 
+    if (drops.length < 150) for (i = 0; i < 2 + slap * 4; i++) { var bow = Math.random() < .55, u = bow ? .90 + Math.random() * .10 : Math.random(), p = at(u); drops.push({ x: p[0], y: p[1] + 4 + Math.random() * 8, vx: bow ? -30 + Math.random() * 75 : -70 - Math.random() * 50, vy: bow ? -46 - Math.random() * 60 * (.4 + slap) : -10 - Math.random() * 30, r: 2.2 + Math.random() * 4.2, l: 0, L: .5 + Math.random() * .7 }); }
+    q.fillStyle = '#fff';
+    for (i = drops.length - 1; i >= 0; i--) { d = drops[i]; d.l += dt; if (d.l > d.L) { drops.splice(i, 1); continue; } d.vy += 130 * dt; d.x += d.vx * dt; d.y += d.vy * dt; q.globalAlpha = .85 * (1 - d.l / d.L); q.beginPath(); q.arc(d.x, d.y, d.r, 0, 6.283); q.fill(); }
+    q.globalAlpha = 1;
+  }
+  if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }).observe(document.querySelector('.sea-lane'));
+  requestAnimationFrame(wave);
 })();
 </script>
 <script type="x-shader/x-fragment" id="shoreFS">
@@ -1164,11 +1190,10 @@ void main() {
   // Daddy 12/27: the basket boat sits half on the sand, half in the sea
   if (p.y < B + D + 30.) {
     float ph = n(vec2(T.x * .004, 3.)) * 2.6, up = sin(t * .52 + ph) * .55 + sin(t * 1.35 + ph) * .45, ro = .075 * sin(t * 1.35 + ph - .9) + .03 * sin(t * .52 + ph);      // lifts as the wash comes in, then rocks
-    vec2 pb = p - T.xy; pb.y += up * T.z * .085; pb = vec2(cos(ro) * pb.x + sin(ro) * pb.y, cos(ro) * pb.y - sin(ro) * pb.x); vec2 bq = pb / vec2(T.z, T.z * .60); pb += T.xy; float be = length(bq) + (n(vec2(atan(bq.y, bq.x) * 5., t * .35)) - .5) * .13, lap = .5 + .5 * sin(t * .9);
+    vec2 pb = p - T.xy; pb.y += up * T.z * .085; pb = vec2(cos(ro) * pb.x + sin(ro) * pb.y, cos(ro) * pb.y - sin(ro) * pb.x); vec2 bq = pb / vec2(T.z, T.z * .60); pb += T.xy; float be = length(bq) + (n(vec2(atan(bq.y, bq.x) * 5., t * .95)) - .5) * .20, lap = pow(.5 + .5 * sin(t * 1.35 + ph), 1.6);
     float inW = smoothstep(-1., 5. * S, d);
-    col = mix(col, vec3(.985, .985, .965), inW * (1. - smoothstep(1.10, 1.20 + .08 * lap, be)) * .85);      // foam hugging the hull
     vec4 bt = texture2D(J, vec2(pb.x / R.x, pb.y / (B + D + 30.))); col = col * (1. - bt.a) + bt.rgb;
-    float low = smoothstep(.70, 1.0, bq.y + abs(bq.x) * .25) * bt.a * inW; col = mix(col, vec3(.42, .66, .64), low * .55);      // the wet foot of the hull
+    float low = smoothstep(.72 - .20 * lap, 1.0 - .16 * lap, bq.y + abs(bq.x) * .25 + .10 * sin(bq.x * 7. + t * 2.1)) * bt.a * inW; col = mix(col, vec3(.42, .66, .64), low * .55); float fm = fb(p * vec2(.10, .15) / S + vec2(t * .22, -t * .16)), sk = smoothstep(-.12, .40, bq.y + .25 * abs(bq.x)) * inW; col = mix(col, vec3(.99, .99, .975), sk * smoothstep(.80 - .05 * lap, .90 - .03 * lap, be) * (1. - smoothstep(1.02 + .10 * lap, 1.20 + .26 * lap, be)) * mix(.35 + .65 * smoothstep(.32, .62, fm), 1., .35 * lap));      // the wet foot of the hull
   }
   gl_FragColor = vec4(col * al, al);
 }</script>
