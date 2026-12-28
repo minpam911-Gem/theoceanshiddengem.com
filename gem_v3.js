@@ -25,8 +25,8 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
   [back, air, gem, front].forEach(function (e) { e.setAttribute('aria-hidden', 'true'); });
   btn.type = 'button'; btn.setAttribute('aria-label', "Gem's shell house: tap to let Gem sleep or wake up"); btn.style.zIndex = 46;
   // Daddy 12/28 7:58: the lid closes while she is out playing (nobody steals her pearls) and opens when she comes home. Three slices of one picture: bed, lid, crown.
-  back.innerHTML = ['56% 0 0 0', '0 0 43.6% 0', '0 37.5% 82.2% 37.5%'].map(function (c) { return '<img alt="" style="clip-path:inset(' + c + ');-webkit-clip-path:inset(' + c + ');transform-origin:50% 56.4%" src="' + base + 'gem_house_back_pearl.webp">'; }).join('');
-  var lid = back.children[1], crown = back.children[2], LID = 0.36, lk = 1, lt = 0; front.innerHTML = '<img alt="" src="' + base + 'gem_house_front_pearl.webp">';
+  back.innerHTML = ['56% 0 0 0', '0 0 43.6% 0'].map(function (c) { return '<img alt="" style="clip-path:inset(' + c + ');-webkit-clip-path:inset(' + c + ');transform-origin:50% 56.4%" src="' + base + 'gem_house_back_pearl.webp">'; }).join('');
+  var lid = back.children[1], LID = 0, lk = 1, lt = 0; front.innerHTML = '<img alt="" src="' + base + 'gem_house_front_pearl.webp"><img alt="" style="transform-origin:50% 72%" src="' + base + 'gem_house_lid.webp">'; var shut = front.children[1];
   // art, height/width, size and place counted in shell sizes from the shell's bottom right corner
   var TOYS = [['coral', 1.02, 0.60, 1.62, 0.04, 40], ['snail', 0.625, 0.44, 1.30, -0.02, 45], ['coral2', 1.007, 0.52, 1.10, 0.14, 40], ['shells', 0.523, 0.46, 0.88, -0.05, 45], ['mush', 1.176, 0.62, 2.16, 0.0, 41]], kept = {}, held = null, bob = 0;
   try { kept = JSON.parse(localStorage.getItem('gemv3toys') || '{}') || {}; } catch (e) { }
@@ -62,7 +62,7 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
     var m = 'translate3d(' + (HS * 0.012 * Math.sin(t * 0.8)).toFixed(2) + 'px,' + (bob - HS * 0.05).toFixed(2) + 'px,0) rotate(' + (1.6 * Math.sin(t * 0.95 + 0.6)).toFixed(2) + 'deg)';
     back.style.transform = front.style.transform = m;
     var dl = Math.min(0.1, Math.max(0, t - lt)), near = S.mode === 'sleep' || (S.mode === 'home' && Math.hypot(home.x - S.x, home.y - S.y) < L * 2.6) || (S.mode === 'swim' && t - (S.wk || -99) < 7 && Math.hypot(home.x - S.x, home.y - S.y) < L * 1.2); lt = t;
-    lk += ((near ? 1 : LID) - lk) * Math.min(1, dl * (near ? 1.3 : 0.7)); lid.style.transform = 'scaleY(' + lk.toFixed(4) + ')'; crown.style.transform = 'translateY(' + ((0.564 - 0.172) * (1 - lk) * 100).toFixed(2) + '%)';
+    lk += ((near ? 1 : LID) - lk) * Math.min(1, dl * (near ? 1.3 : 0.7)); var op_ = Math.max(0, Math.min(1, (lk - 0.30) / 0.30)); op_ = op_ * op_ * (3 - 2 * op_); lid.style.transform = 'scaleY(' + (0.52 + 0.48 * lk).toFixed(4) + ')'; lid.style.opacity = op_.toFixed(3); shut.style.opacity = Math.min(1, (1 - op_) * 1.25).toFixed(3); shut.style.transform = 'translateY(' + (-7 * lk).toFixed(2) + '%) scaleY(' + (1 - 0.10 * lk).toFixed(4) + ')';
     TOYS.forEach(function (o) { if (o.g) { var gw = 0.5 + 0.5 * Math.sin(t * 0.9); o.g.style.opacity = (0.06 + 0.20 * gw * gw).toFixed(3); o.im.style.filter = 'brightness(' + (0.92 + 0.22 * gw).toFixed(3) + ')'; }   // the mushroom breathes light, slowly
       if (t > o.next) { o.next = t + (R() < 0.45 ? rnd(0.15, 0.35) : rnd(1.2, 3)); burst(o, 1); } });
     for (var z = 0; z < 2; z++) if (t > side[z]) { side[z] = t + (R() < 0.85 ? rnd(0.05, 0.14) : rnd(0.3, 0.7)); puff(HX + HS * (z ? rnd(0.95, 1.09) : rnd(-0.09, 0.05)), HY + HS * rnd(0.55, 0.95), HS * rnd(0.005, 0.012), rnd(-3, 3), -6); }   // Daddy 12/28: tiny bubbles up both sides of the shell
@@ -167,9 +167,9 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
       } else {
       var want = Math.atan2(dx, -dy);
       want += 0.42 * Math.sin(t * 0.37) + 0.2 * Math.sin(t * 0.21 + 1.3);  // long soft curves
-      var dA = Math.atan2(Math.sin(want - S.a), Math.cos(want - S.a)), wm = Math.min(0.34, 0.02 + S.v / (0.8 * L)), w = Math.max(-wm, Math.min(wm, dA * 0.4));
-      S.av += (w - S.av) * Math.min(1, dt * 1.7); S.a += S.av * dt;
-      S.pw = (S.pw || 0) + L * 0.46 * dc * (0.40 + 0.60 * Math.min(1, (t - (S.wk || -99)) / 8)); var give = S.pw * (1 - Math.exp(-dt / 0.55)); S.pw -= give; S.v += give; S.v *= Math.pow(0.982, dt * 60);   // Daddy 12/28 7:54: the push flows out softly and she glides, no yank
+      var dA = Math.atan2(Math.sin(want - S.a), Math.cos(want - S.a)), wm = Math.min(0.30, S.v / (0.7 * L)), w = Math.max(-wm, Math.min(wm, dA * 0.4));
+      S.av += (w - S.av) * Math.min(1, dt * 1.2); var cv_ = S.v / (0.62 * L); S.av = Math.max(-cv_, Math.min(cv_, S.av)); S.a += S.av * dt;
+      S.pw = (S.pw || 0) + L * 0.27 * dc * (0.40 + 0.60 * Math.min(1, (t - (S.wk || -99)) / 8)); var give = S.pw * (1 - Math.exp(-dt / 0.9)); S.pw -= give; S.v += give + 0.026 * L * dt; S.v *= Math.pow(0.989, dt * 60);   // Daddy 12/28 7:54: the push flows out softly and she glides, no yank
         // Daddy 12/27: the old v1 swim - a clear push on every squeeze, then the water slows her
       S.v2 = S.v;
       go = S.v2;
@@ -193,7 +193,7 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
     S.br += ((sleepy ? 0.80 + 0.08 * Math.sin(t * 1.3) : 1) - S.br) * Math.min(1, dt * 1.5);
     if (sleepy && !(c > 0.9 && c > C[(Math.floor(fr) + n - 2) % n])) S.f += dt * FPS * 0.7; else if (sleepy) S.f = S.f; else S.f += dt * FPS * (S.mode === 'home' && !(S.hp && S.hp.sink) ? 1.12 : 1);
     // tail: every piece follows the path of the piece before it, like a ribbon drawn through water; a turn of the head never sweeps it sideways
-    var Hh = L * S.sc, seg = Hh / ROWS, nk = Math.floor(NECK * ROWS), dn = (NECK - PIV) * Hh, x0 = S.x - Math.sin(S.a) * dn, y0 = S.y + Math.cos(S.a) * dn, keep = Math.exp(-dt * 0.22), i;
+    var Hh = L * S.sc, seg = Hh / ROWS, nk = Math.floor(NECK * ROWS), dn = (NECK - PIV) * Hh, x0 = S.x - Math.sin(S.a) * dn, y0 = S.y + Math.cos(S.a) * dn, keep = Math.exp(-dt * (S.mode === 'sleep' ? 0.6 : 0.08)), i;
     for (i = 0; i <= nk; i++) TH[i] = S.a;
     if (!TX.length || Math.hypot(x0 - TX[nk], y0 - TY[nk]) > L * 0.8) { for (i = nk; i <= ROWS; i++) { TX[i] = x0 - Math.sin(S.a) * seg * (i - nk); TY[i] = y0 + Math.cos(S.a) * seg * (i - nk); } }
     TX[nk] = x0; TY[nk] = y0;
