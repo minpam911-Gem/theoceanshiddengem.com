@@ -89,7 +89,7 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
   function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
   var P = gl.createProgram();
   gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec4 a;uniform float b;varying vec2 v;void main(){v=a.zw;gl_Position=vec4(a.x/b*2.,-a.y/b*2.,0.,1.);}'));
-  gl.attachShader(P, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 v;uniform sampler2D s;uniform vec4 f;uniform float m,o;uniform vec2 z,c;uniform float h;void main(){vec2 u=clamp(v,vec2(.004),vec2(.996))*z;gl_FragColor=mix(texture2D(s,f.xy+u),texture2D(s,f.zw+u),m)*o*(c.y>.5?smoothstep(c.x-.012,c.x+.002,v.y)*(1.-h*smoothstep(.60,.86,v.y)):1.-smoothstep(c.x-.002,c.x+.010,v.y));}'));
+  gl.attachShader(P, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 v;uniform sampler2D s;uniform vec4 f;uniform float m,o;uniform vec2 z,c;uniform float h;void main(){vec2 u=clamp(v,vec2(.004),vec2(.996))*z;vec4 q=mix(texture2D(s,f.xy+u),texture2D(s,f.zw+u),m);if(c.y>.5){float l=dot(q.rgb,vec3(.28,.50,.22)),k=smoothstep(c.x-.01,c.x+.16,v.y);vec2 r=vec2(.6,1.);float g=0.;g+=exp(-dot((v-vec2(.49,.43))*r,(v-vec2(.49,.43))*r)*520.);g+=exp(-dot((v-vec2(.53,.55))*r,(v-vec2(.53,.55))*r)*620.);g+=exp(-dot((v-vec2(.46,.66))*r,(v-vec2(.46,.66))*r)*620.);g+=exp(-dot((v-vec2(.52,.78))*r,(v-vec2(.52,.78))*r)*620.);g+=exp(-dot((v-vec2(.49,.90))*r,(v-vec2(.49,.90))*r)*700.);vec3 t=mix(vec3(.62,1.22,1.26),vec3(1.80,1.36,1.02),clamp(g,0.,1.)*.8)*l*(1.08+.35*k*v.y);q.rgb=mix(q.rgb,min(t,vec3(q.a)),k);}gl_FragColor=q*o*(c.y>.5?smoothstep(c.x-.012,c.x+.002,v.y)*(1.-h*smoothstep(.60,.86,v.y)):1.-smoothstep(c.x-.002,c.x+.010,v.y));}'));
   gl.linkProgram(P); gl.useProgram(P);
   var U = {}; ['b', 's', 'f', 'm', 'o', 'z', 'c', 'h'].forEach(function (k) { U[k] = gl.getUniformLocation(P, k); });
   var MC = 10, V = new Float32Array((ROWS + 1) * (MC + 1) * 4), IX = [];
@@ -112,9 +112,11 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
   var TL = 1.28, TX = [], TY = [], TH = [];   // Daddy 12/28 7:28: a longer, fuller tail for (var i = 0; i <= ROWS; i++) TH.push(S.a);
   var tip = { x: 0, y: 0 }, neck = { x: 0, y: 0 }, bub = [], next = 0, zz = 0, c0 = 0;
   function rnd(a, b) { return a + (b - a) * R(); }
+  function shore() { var b = mapBox(); return b ? Math.max(0, Math.min(H * 0.32, b.y - window.pageYOffset + b.h * 0.03)) : 0; }   // jellies stay in the water, never on the sand
   function goal(t) {
+    var top_ = shore();
     var m = L * 0.33, k, x, y, e, q, best = -1;                          // the next spot lies ahead of her, never behind: no spinning on the spot
-    for (k = 0; k < 40; k++) { x = rnd(m, Math.max(m + 1, W - m)); y = rnd(m * 0.9, Math.max(m + 1, H - m * 1.1)); e = Math.atan2(x - S.x, S.y - y) - S.a; q = Math.hypot(x - S.x, y - S.y) * (0.12 + Math.pow(0.5 + 0.5 * Math.cos(e), 1.6)); if (q > best) { best = q; S.gx = x; S.gy = y; } }
+    for (k = 0; k < 40; k++) { x = rnd(m, Math.max(m + 1, W - m)); y = rnd(top_ + m * 0.9, Math.max(top_ + m + 1, H - m * 1.1)); e = Math.atan2(x - S.x, S.y - y) - S.a; q = Math.hypot(x - S.x, y - S.y) * (0.12 + Math.pow(0.5 + 0.5 * Math.cos(e), 1.6)); if (q > best) { best = q; S.gx = x; S.gy = y; } }
     S.gt = t + rnd(24, 36);
   }
   function wake(t) { S.wk = t; S.mode = 'swim'; S.until = t + rnd(240, 360); S.gt = -1; S.a = -0.35; S.stay = false; goal(t); S.gy = Math.min(S.gy, H * 0.45); }
@@ -176,7 +178,7 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
       if (S.mode === 'swim') {                                                   // soft glass at the edges of the screen
         var m = L * 0.24, k = Math.min(1, dt * 2.2);
         if (S.x < m) S.x += (m - S.x) * k; if (S.x > W - m) S.x += (W - m - S.x) * k;
-        if (S.y < m) S.y += (m - S.y) * k; if (S.y > H - m) S.y += (H - m - S.y) * k;
+        var mt = m + shore(); if (S.y < mt) S.y += (mt - S.y) * k * (mt - S.y > 40 ? 0.35 : 1); if (S.y > H - m) S.y += (H - m - S.y) * k;
       }
       var q = push * Math.min(1, dt * 5); S.y += q; push -= q;
       if (t > next) {                                                            // oxygen: small bubbles leave the tail and rise
