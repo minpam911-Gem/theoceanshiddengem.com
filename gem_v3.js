@@ -11,41 +11,75 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
   try { if (localStorage.getItem('gemv3') === 'swim') still = false; } catch (e) { }
   var css = document.createElement('style');
   css.textContent = '.gv3{position:fixed;pointer-events:none;user-select:none;-webkit-user-select:none}' +
-    '.gv3-house{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:41}' +
+    '.gv3-house{left:0;top:0;z-index:41}' +
     '.gv3-house img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}' +
-    '.gv3-btn{pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;border-radius:50%;z-index:46;-webkit-tap-highlight-color:transparent}' +
+    '.gv3-btn{pointer-events:auto;cursor:grab;touch-action:none;background:none;border:0;padding:0;border-radius:50%;z-index:46;-webkit-tap-highlight-color:transparent}' +
     '.gv3-btn:focus-visible{outline:2px solid #8fe6ff}' +
     '@media print{.gv3{display:none}}';
+  // Daddy 12/28: coral and snails lie around the shell house; anyone can drag them, and the browser remembers where they were left
+  css.textContent += '.gv3-toy{pointer-events:auto;cursor:grab;touch-action:none;left:0;top:0;-webkit-tap-highlight-color:transparent}.gv3-toy:active{cursor:grabbing}.gv3-toy img{display:block;width:100%;pointer-events:none;-webkit-user-drag:none}';
   document.head.appendChild(css);
   function el(t, c, z) { var e = document.createElement(t); e.className = 'gv3 ' + (c || ''); if (z) e.style.zIndex = z; document.body.appendChild(e); return e; }
   var back = el('div', 'gv3-house'), air = el('canvas', '', 42), gem = el('canvas', '', 43), front = el('div', 'gv3-house'), btn = el('button', 'gv3-house gv3-btn');
   front.style.zIndex = 44; air.style.left = air.style.top = gem.style.left = gem.style.top = '0'; gem.style.willChange = 'transform';
   [back, air, gem, front].forEach(function (e) { e.setAttribute('aria-hidden', 'true'); });
   btn.type = 'button'; btn.setAttribute('aria-label', "Gem's shell house: tap to let Gem sleep or wake up"); btn.style.zIndex = 46;
-  back.innerHTML = '<img alt="" src="' + base + 'gem_house_back.webp">'; front.innerHTML = '<img alt="" src="' + base + 'gem_house_front.webp">';
+  back.innerHTML = '<img alt="" src="' + base + 'gem_house_back_pearl.webp">'; front.innerHTML = '<img alt="" src="' + base + 'gem_house_front_pearl.webp">';
+  // art, height/width, size and place counted in shell sizes from the shell's bottom right corner
+  var TOYS = [['coral', 1.02, 0.60, 1.62, 0.04, 40], ['snail', 0.737, 0.40, 1.30, -0.02, 45], ['coral2', 1.007, 0.52, 1.10, 0.14, 40], ['shells', 0.523, 0.46, 0.88, -0.05, 45]], kept = {}, held = null, bob = 0;
+  try { kept = JSON.parse(localStorage.getItem('gemv3toys') || '{}') || {}; } catch (e) { }
+  TOYS = TOYS.map(function (a) { var o = { n: a[0], r: a[1], s: a[2], dx: a[3], dy: a[4], x: 0, y: 0, w: 0, h: 0, next: Math.random() * 3, e: el('div', 'gv3-toy', a[5]) }; o.e.setAttribute('aria-hidden', 'true'); o.e.innerHTML = '<img alt="" draggable="false" src="' + base + 'rewards/' + o.n + '.webp">'; grab(o); return o; });
+  function put(o) { o.x = Math.max(0, Math.min(W - o.w, o.x)); o.y = Math.max(0, Math.min(H - o.h, o.y)); o.e.style.transform = 'translate3d(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px,0)' + (held === o ? ' scale(1.1)' : ''); }
+  function lay() {
+    TOYS.forEach(function (o) {
+      o.w = HS * o.s; o.h = o.w * o.r; o.e.style.width = o.w + 'px'; var k = kept[o.n];
+      if (k && isFinite(k[0]) && isFinite(k[1])) { o.x = k[0] * (W - o.w); o.y = k[1] * (H - o.h); } else { o.x = W - 22 - HS * o.dx - o.w / 2; o.y = H - 6 - HS * o.dy - o.h; }
+      put(o);
+    });
+  }
+  function grab(o) {
+    var ox, oy, id = null;
+    o.e.addEventListener('pointerdown', function (e) { if (id !== null) return; id = e.pointerId; try { o.e.setPointerCapture(id); } catch (x) { } ox = e.clientX - o.x; oy = e.clientY - o.y; held = o; put(o); burst(o, 7); e.preventDefault(); });
+    o.e.addEventListener('pointermove', function (e) { if (e.pointerId !== id) return; o.x = e.clientX - ox; o.y = e.clientY - oy; put(o); if (Math.random() < 0.3) burst(o, 1); });
+    function drop(e) { if (e.pointerId !== id) return; id = null; held = null; put(o); burst(o, 5); kept[o.n] = [o.x / Math.max(1, W - o.w), o.y / Math.max(1, H - o.h)]; try { localStorage.setItem('gemv3toys', JSON.stringify(kept)); } catch (x) { } }
+    o.e.addEventListener('pointerup', drop); o.e.addEventListener('pointercancel', drop);
+  }
+  function burst(o, n) { while (n--) puff(o.x + o.w * rnd(0.2, 0.8), o.y + o.h * rnd(0.15, 0.6), HS * rnd(0.014, 0.045), rnd(-14, 14), rnd(-20, -5)); }
+  function reef(t) {                                                          // the shell rocks on the swell; every piece breathes its own bubbles
+    bob = HS * 0.045 * Math.sin(t * 1.25) + HS * 0.012 * Math.sin(t * 2.1 + 1);
+    var m = 'translate3d(' + (HS * 0.012 * Math.sin(t * 0.8)).toFixed(2) + 'px,' + (bob - HS * 0.05).toFixed(2) + 'px,0) rotate(' + (1.6 * Math.sin(t * 0.95 + 0.6)).toFixed(2) + 'deg)';
+    back.style.transform = front.style.transform = m;
+    TOYS.forEach(function (o) { if (t > o.next) { o.next = t + (R() < 0.45 ? rnd(0.15, 0.35) : rnd(1.2, 3)); burst(o, 1); } });
+    for (var z = 0; z < 2; z++) if (t > side[z]) { side[z] = t + (R() < 0.85 ? rnd(0.05, 0.14) : rnd(0.3, 0.7)); puff(HX + HS * (z ? rnd(0.95, 1.09) : rnd(-0.09, 0.05)), HY + HS * rnd(0.55, 0.95), HS * rnd(0.007, 0.026), rnd(-3, 3), -6); }   // Daddy 12/28: tiny bubbles up both sides of the shell
+    if (t > airNext) { airNext = t + (R() < 0.6 ? rnd(0.12, 0.3) : rnd(1, 2.2)); puff(home.x + HS * rnd(-0.42, 0.48), home.y + HS * rnd(0.05, 0.4), HS * rnd(0.016, 0.055), rnd(-6, 6), -8); }
+  }
+  var side = [0, 0.4], airNext = 0, HX = 0, HY = 0;
   var ctx = air.getContext('2d'), W, H, L, HS, home, dpr, box, K = 1;
   var gl = gem.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!gl) return;
 
+  function house(x, y) { HX = Math.max(0, Math.min(W - HS, x)); HY = Math.max(0, Math.min(H - HS, y)); home = { x: HX + HS * 0.43, y: HY + HS * 0.475 }; [back, front, btn].forEach(function (e) { e.style.left = HX + 'px'; e.style.top = HY + 'px'; }); }
   function size() {
     W = document.documentElement.clientWidth || innerWidth; H = innerHeight; dpr = Math.min(2, window.devicePixelRatio || 1);
     L = Math.max(165, Math.min(270, Math.min(H * 0.30, W * 0.50)));          // whole Gem, ears to tail tip
     HS = W < 600 ? 86 : Math.max(92, Math.min(150, L * 0.56));
     [back, front, btn].forEach(function (e) { e.style.width = e.style.height = HS + 'px'; });
-    var m = back.getBoundingClientRect(); home = { x: m.left + HS * 0.43, y: m.top + HS * 0.475 };
+    var kh = kept.house, sx = kh && isFinite(kh[0]) && isFinite(kh[1]) ? kh[0] * (W - HS) : W - HS - 22, sy = kh && isFinite(kh[0]) && isFinite(kh[1]) ? kh[1] * (H - HS) : H - HS - 10; house(sx, sy);
     K = Math.min(1.5, dpr); air.width = W * K; air.height = H * K; air.style.width = W + 'px'; air.style.height = H + 'px';
     box = Math.ceil(L * 2.1); gem.width = gem.height = Math.round(box * dpr); gem.style.width = gem.style.height = box + 'px';
-    gl.viewport(0, 0, gem.width, gem.height);
+    gl.viewport(0, 0, gem.width, gem.height); lay();
   }
 
   // ---- drawing: one soft ribbon mesh, bell stiff, tail bends behind it ----
   function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
   var P = gl.createProgram();
   gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec4 a;uniform float b;varying vec2 v;void main(){v=a.zw;gl_Position=vec4(a.x/b*2.,-a.y/b*2.,0.,1.);}'));
-  gl.attachShader(P, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 v;uniform sampler2D s;uniform vec4 f;uniform float m,o;uniform vec2 z;void main(){vec2 u=clamp(v,vec2(.004),vec2(.996))*z;gl_FragColor=mix(texture2D(s,f.xy+u),texture2D(s,f.zw+u),m)*o;}'));
+  gl.attachShader(P, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 v;uniform sampler2D s;uniform vec4 f;uniform float m,o;uniform vec2 z,c;void main(){vec2 u=clamp(v,vec2(.004),vec2(.996))*z;gl_FragColor=mix(texture2D(s,f.xy+u),texture2D(s,f.zw+u),m)*o*(c.y>.5?smoothstep(c.x-.012,c.x+.002,v.y):1.-smoothstep(c.x-.002,c.x+.010,v.y));}'));
   gl.linkProgram(P); gl.useProgram(P);
-  var U = {}; ['b', 's', 'f', 'm', 'o', 'z'].forEach(function (k) { U[k] = gl.getUniformLocation(P, k); });
-  var V = new Float32Array((ROWS + 1) * 8); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'a');
+  var U = {}; ['b', 's', 'f', 'm', 'o', 'z', 'c'].forEach(function (k) { U[k] = gl.getUniformLocation(P, k); });
+  var MC = 10, V = new Float32Array((ROWS + 1) * (MC + 1) * 4), IX = [];
+  for (var r0 = 0; r0 < ROWS; r0++) for (var c1 = 0; c1 < MC; c1++) { var q0 = r0 * (MC + 1) + c1; IX.push(q0, q0 + 1, q0 + MC + 1, q0 + 1, q0 + MC + 2, q0 + MC + 1); }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(IX), gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'a');
   var loc = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   var rows = Math.ceil(N / COLS), ready = false, img = new Image();
@@ -70,14 +104,24 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
   }
   function wake(t) { S.mode = 'swim'; S.until = t + rnd(55, 90); S.gt = -1; S.a = -0.35; S.stay = false; goal(t); S.gy = Math.min(S.gy, H * 0.45); }
   function sleep(t) { S.mode = 'sleep'; S.until = t + rnd(22, 36); }
-  btn.addEventListener('click', function () { var t = clock; if (S.mode === 'swim') { S.mode = 'home'; S.stay = true; } else { wake(t); try { localStorage.setItem('gemv3', 'swim'); } catch (e) { } } });
+  btn.addEventListener('click', function () { if (dragged) { dragged = false; return; } var t = clock; if (S.mode === 'swim') { S.mode = 'home'; S.stay = true; } else { wake(t); try { localStorage.setItem('gemv3', 'swim'); } catch (e) { } } });
+  // Daddy 12/28: the shell house can be moved too; a short tap still means sleep / wake up
+  var dragged = false, pid = null, px0, py0, hx0, hy0;
+  btn.addEventListener('pointerdown', function (e) { if (pid !== null) return; pid = e.pointerId; dragged = false; px0 = e.clientX; py0 = e.clientY; hx0 = HX; hy0 = HY; try { btn.setPointerCapture(pid); } catch (x) { } });
+  btn.addEventListener('pointermove', function (e) {
+    if (e.pointerId !== pid) return; if (!dragged && Math.hypot(e.clientX - px0, e.clientY - py0) < 7) return; dragged = true;
+    var a = home.x, b = home.y; house(hx0 + e.clientX - px0, hy0 + e.clientY - py0); if (S.mode === 'sleep') { S.x += home.x - a; S.y += home.y - b; }
+    if (R() < 0.35) puff(home.x + HS * rnd(-0.4, 0.45), home.y + HS * rnd(0, 0.4), HS * rnd(0.016, 0.05), rnd(-12, 12), -10);
+  });
+  function letGo(e) { if (e.pointerId !== pid) return; pid = null; if (dragged) { kept.house = [HX / Math.max(1, W - HS), HY / Math.max(1, H - HS)]; try { localStorage.setItem('gemv3toys', JSON.stringify(kept)); } catch (x) { } setTimeout(function () { dragged = false; }, 60); } }
+  btn.addEventListener('pointerup', letGo); btn.addEventListener('pointercancel', letGo);
 
   // scrolling pushes the water a little: she is nudged, then swims on
   var sy0 = window.pageYOffset, push = 0;
   addEventListener('scroll', function () { var y = window.pageYOffset; push += Math.max(-120, Math.min(120, sy0 - y)) * 0.35; push = Math.max(-L, Math.min(L, push)); sy0 = y; }, { passive: true });
   addEventListener('resize', function () { size(); S.x = Math.min(S.x, W); S.y = Math.min(S.y, H); S.gt = -1; if (S.mode === 'sleep') { S.x = home.x; S.y = home.y; } });
 
-  function puff(x, y, r, vx, vy) { if (bub.length < 46) bub.push({ x: x, y: y, r: r, vx: vx, vy: vy, t: 0, l: rnd(2.6, 4.6), p: R() * 6.28 }); }
+  function puff(x, y, r, vx, vy) { if (bub.length < 240) bub.push({ x: x, y: y, r: r, vx: vx, vy: vy, t: 0, l: rnd(3.2, 6.2), p: R() * 6.28 }); }
   function swim(t, dt) {
     var n = N, fr = S.f % n, c = C[Math.floor(fr)], dc = Math.max(0, c - c0); c0 = c;
     var dx = S.gx - S.x, dy = S.gy - S.y, d = Math.hypot(dx, dy);
@@ -91,7 +135,7 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
       if (t > S.until && !S.stay) wake(t);
       S.v = S.v1 = S.v2 = 0; S.x += (home.x - S.x) * Math.min(1, dt * 1.2); S.y += (home.y - S.y) * Math.min(1, dt * 1.2);
       S.a += Math.atan2(Math.sin(-0.42 - S.a), Math.cos(-0.42 - S.a)) * Math.min(1, dt * 0.8);
-      if (t > zz) { zz = t + 1.5; if (bub.length < 46) bub.push({ x: home.x - HS * 0.05, y: home.y - HS * 0.38, r: rnd(9, 14), vx: rnd(-5, 7), vy: -13, t: 0, l: 3.4, p: R() * 6, z: 1 }); }
+      if (t > zz) { zz = t + 1.5; if (bub.length < 240) bub.push({ x: home.x - HS * 0.05, y: home.y - HS * 0.38, r: rnd(9, 14), vx: rnd(-5, 7), vy: -13, t: 0, l: 3.4, p: R() * 6, z: 1 }); }
     } else {
       var go;
       if (S.mode === 'home') {                                                   // Daddy 22:04: bedtime = she swims home in 5-10 s, no jerk, no pull
@@ -118,8 +162,8 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
       }
       var q = push * Math.min(1, dt * 5); S.y += q; push -= q;
       if (t > next) {                                                            // oxygen: small bubbles leave the tail and rise
-        next = t + (c > 0.6 ? rnd(0.10, 0.26) : rnd(0.35, 0.9)); var u = R(), bx = neck.x + (tip.x - neck.x) * (0.35 + 0.65 * u), by = neck.y + (tip.y - neck.y) * (0.35 + 0.65 * u);
-        puff(bx + rnd(-1, 1) * L * 0.045, by + rnd(-1, 1) * L * 0.03, L * rnd(0.006, 0.021), -Math.sin(S.a) * go * 0.25 + rnd(-4, 4), Math.cos(S.a) * go * 0.25);
+        next = t + (c > 0.6 ? rnd(0.22, 0.5) : rnd(0.8, 1.8)); var u = R(), bx = neck.x + (tip.x - neck.x) * (0.35 + 0.65 * u), by = neck.y + (tip.y - neck.y) * (0.35 + 0.65 * u);
+        puff(bx + rnd(-1, 1) * L * 0.045, by + rnd(-1, 1) * L * 0.03, L * rnd(0.0025, 0.0065), -Math.sin(S.a) * go * 0.25 + rnd(-4, 4), Math.cos(S.a) * go * 0.25);
       }
     }
     var sleepy = S.mode === 'sleep', ns = sleepy ? 0.56 : S.mode === 'home' ? 0.56 + 0.44 * Math.max(0, Math.min(1, (hd - HS * 0.12) / (L * 0.42))) : Math.min(1, 0.56 + Math.max(0, hd - HS * 0.35) / (L * 0.5));
@@ -134,29 +178,62 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
     if (!TX.length || Math.hypot(x0 - TX[nk], y0 - TY[nk]) > L * 0.8) { for (i = nk; i <= ROWS; i++) { TX[i] = x0 - Math.sin(S.a) * seg * (i - nk); TY[i] = y0 + Math.cos(S.a) * seg * (i - nk); } }
     TX[nk] = x0; TY[nk] = y0;
     for (i = nk + 1; i <= ROWS; i++) {
-      var g = Math.atan2(TX[i - 1] - TX[i], TY[i] - TY[i - 1]), m2 = 0.04 + 0.11 * Math.min(1, (i - nk) / 13), e2 = g - TH[i - 1]; e2 = Math.atan2(Math.sin(e2), Math.cos(e2)) * keep; e2 = Math.max(-m2, Math.min(m2, e2));
+      var g = Math.atan2(TX[i - 1] - TX[i], TY[i] - TY[i - 1]), m2 = 0.012 + 0.046 * Math.min(1, (i - nk) / 9), e2 = g - TH[i - 1]; e2 = Math.atan2(Math.sin(e2), Math.cos(e2)) * keep; e2 = Math.max(-m2, Math.min(m2, e2));
       TH[i] = TH[i - 1] + e2; TX[i] = TX[i - 1] - Math.sin(TH[i]) * seg; TY[i] = TY[i - 1] + Math.cos(TH[i]) * seg;
     }
   }
   var EYE = window.GEM_V3_SLEEP || 0;
+  var CS = C.map(function (_, i) { var q = 0, g = 0; for (var k = -6; k <= 6; k++) { var w = Math.exp(-k * k / 9); q += w * C[(i + k + N) % N]; g += w; } return q / g; }); (function () { var lo = Math.min.apply(null, CS), hi = Math.max.apply(null, CS); CS = CS.map(function (v) { return (v - lo) / (hi - lo); }); })();   // the beat, rounded off: no lumps or corners in the strands
+  // Daddy 12/28: two hands holding two silk scarves - when the bell opens the hands flick outward and the ripple runs down the cloth
+  var FL = CS.map(function (_, i) { function m(w) { var q = 0, g = 0; for (var k = -14; k <= 14; k++) { var e = Math.exp(-k * k / (2 * w * w)); q += e * (1 - CS[(i + k + 2 * N) % N]); g += e; } return q / g; } return m(1.6) - m(5.5); });
+  (function () { var hi = Math.max.apply(null, FL); FL = FL.map(function (v) { return v / hi; }); })();
+  function flick(late) { var q = (S.f - late * FPS) % N; if (q < 0) q += N; var a = Math.floor(q), f = q - a; return FL[a] * (1 - f) + FL[(a + 1) % N] * f; }
+  function pulse(late) { var q = (S.f - late * FPS) % N; if (q < 0) q += N; var a = Math.floor(q), f = q - a; return CS[a] * (1 - f) + CS[(a + 1) % N] * f; }   // 1 = squeezed, 0 = open
+  var V2 = new Float32Array(V.length), AC = [], AL = [], CX = [], CY = [];
+  var turn = 0, tA = null, tC = 0;
   function draw(t) {
     var Hh = L * S.sc, Ww = Hh * FW / FH, x = 0, y = 0, i, s, th, ds = Hh / ROWS, pr = Math.round(PIV * ROWS), px = [], py = [];
+    // Daddy 12/28 7:14: in a turn the inner side is pressed and weak, the outer side opens wide and carries the clear wave
+    if (tA === null) tA = S.a; var tw = Math.atan2(Math.sin(S.a - tA), Math.cos(S.a - tA)); var td = Math.max(0.001, Math.min(0.1, t - tC)); tA = S.a; tC = t; turn += (Math.max(-1, Math.min(1, tw / td / 0.38)) - turn) * Math.min(1, td * 3);   // straight ahead: turn = 0, both sides open the same
     var br = S.mode === 'sleep' ? 1 + 0.018 * Math.sin(t * 1.3) : 1;
+    // Daddy 12/28: no crease or net at the neck in a turn - the bend is spread out, and strands on the inside gather instead of folding over each other
+    var nk = Math.floor(NECK * ROWS), TS = [], KV = [], q, j, o; for (i = 0; i <= ROWS; i++) { var sm = 0, sg = 0; for (q = -7; q <= 7; q++) { var ii = i + q; if (ii > ROWS) continue; var wq = Math.exp(-q * q / 18); sm += wq * (ii < 0 ? S.a : TH[ii]); sg += wq; } var mixn = Math.max(0, Math.min(1, (i - nk) / 6)); TS.push(S.a + (sm / sg - S.a) * mixn * mixn * (3 - 2 * mixn)); }
+    for (i = 0; i <= ROWS; i++) KV.push((TS[Math.min(ROWS, i + 1)] - TS[Math.max(0, i - 1)]) / (Math.min(ROWS, i + 1) - Math.max(0, i - 1)));
     x = Math.sin(S.a) * PIV * Hh; y = -Math.cos(S.a) * PIV * Hh;
     for (i = 0; i <= ROWS; i++) {
-      s = i / ROWS; th = TH[i]; var d = Math.max(0, (s - NECK) / (1 - NECK));
+      s = i / ROWS; th = TS[i]; var d = Math.max(0, (s - NECK) / (1 - NECK));
       var wv = Hh * 0.030 * Math.pow(d, 1.3) * (Math.sin(6.283 * (0.21 * t - 0.8 * d)) + 0.35 * Math.sin(6.283 * (0.34 * t - 1.35 * d) + 1)) * (1 - S.tuck), nx = Math.cos(th), ny = Math.sin(th), w = Ww / 2 * br * (1 - 0.35 * S.tuck * d);
-      var cx = x + nx * wv, cy = y + ny * wv, o = i * 8;
-      V[o] = cx - nx * w; V[o + 1] = cy - ny * w; V[o + 2] = 0; V[o + 3] = s; V[o + 4] = cx + nx * w; V[o + 5] = cy + ny * w; V[o + 6] = 1; V[o + 7] = s;
+      var cx = x + nx * wv, cy = y + ny * wv, live = (1 - S.tuck) * Math.min(1, d * 3.2);
+      // Daddy 12/28: the tail has its own muscle. Each squeeze of the bell runs down the strands as a wave: they close and reach, then ease open and gather. Every strand is a little late in its own way, so the two sides never kick as a pair.
+      for (j = 0; j <= MC; j++) {
+        // roots of the strands open with the rim (the drawn art keeps them still);
+        // order set by Daddy: bell opens -> strands flare with it -> the wave runs slowly to the back -> it dies out at the tip -> next beat
+        var u = j / MC, k = 2 * u - 1, o = (i * (MC + 1) + j) * 4, e = pulse(1.5 * d - 0.10 + 0.10 * Math.abs(k) + 0.10 * u * d) - 0.5, fade = 1 - 0.8 * d;
+        // Daddy 12/28 7:13: two layers - the strands hang under the rim on their own sheet, so they open right at the root, as wide as the rim, and that is what starts the wave
+        V2[o] = cx + nx * k * w; V2[o + 1] = cy + ny * k * w; V2[o + 2] = u; V2[o + 3] = s;
+        var sd = Math.max(0.2, 1 - 0.75 * turn * Math.max(-1, Math.min(1, k * 2.5)));
+        var ac = k * w * (1 - sd * (e < 0 ? 0.50 + 0.90 * Math.min(1, Math.abs(k) * 1.1) : 0.40 + 0.35 * Math.abs(k)) * (1 - S.tuck) * fade * e) + live * Hh * 0.011 * d * Math.sin(6.283 * (0.30 * t - 0.9 * d + 0.55 * u)), al = live * Hh * 0.035 * Math.pow(d, 0.8) * e * (1 - 0.4 * d) - (1 - S.tuck) * Hh * 0.026 * Math.min(1, 4 * k * k) * sd * Math.max(0, -2 * e) * Math.exp(-d * 7);
+        var cn = C[Math.floor(S.f % N)], cap = w * ((0.655 - 0.14 * cn) + 2.6 * d + 6 * d * d); if (Math.abs(ac) > cap) ac = (ac < 0 ? -1 : 1) * (cap + (Math.abs(ac) - cap) * 0.12);   // a root never leaves the rim it hangs from
+        ac += (1 - S.tuck) * Hh * 0.10 * k * (0.35 + 0.65 * Math.abs(k)) * (1 - Math.exp(-Math.max(0, s - 0.355) * 16)) * (1 - 0.45 * d) * sd * flick(1.75 * d - 0.06 + 0.10 * u);
+        var kv = KV[i]; if (ac * kv > 0) { var rm = 0.75 * ds * (d > 0 ? 1 - 0.72 * S.tuck : 1) / Math.abs(kv), ra = Math.abs(ac); ac = (ac < 0 ? -1 : 1) * rm * (1 - Math.exp(-ra / rm)); }
+AC[o >> 2] = ac; AL[o >> 2] = al;
+      }
+      CX[i] = cx; CY[i] = cy;
       if (i === Math.round(NECK * ROWS)) neck = { x: S.x + cx, y: S.y + cy }; if (i === ROWS - 2) tip = { x: S.x + cx, y: S.y + cy };
       var st = ds * (d > 0 ? 1 - 0.72 * S.tuck : 1); x -= Math.sin(th) * st; y += Math.cos(th) * st;
     }
-    gem.style.transform = 'translate3d(' + (S.x - box / 2).toFixed(2) + 'px,' + (S.y - box / 2).toFixed(2) + 'px,0)';
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW);
+    for (i = 0; i <= ROWS; i++) for (j = 0; j <= MC; j++) {                      // no corners: each strand is eased along its own length before it is drawn
+      var aa = 0, bb = 0, gg = 0, y5 = 6, r0 = nk - 2; for (q = -y5; q <= y5; q++) { var i3 = Math.max(Math.min(i, r0), Math.min(ROWS, i + q)), g3 = Math.exp(-q * q / 26), o3 = i3 * (MC + 1) + j; aa += g3 * AC[o3]; bb += g3 * AL[o3]; gg += g3; }
+      aa /= gg; bb /= gg; o = (i * (MC + 1) + j) * 4; V[o] = CX[i] + Math.cos(TS[i]) * aa - Math.sin(TS[i]) * bb; V[o + 1] = CY[i] + Math.sin(TS[i]) * aa + Math.cos(TS[i]) * bb; V[o + 2] = j / MC; V[o + 3] = i / ROWS;
+    }
+    gem.style.transform = 'translate3d(' + (S.x - box / 2).toFixed(2) + 'px,' + (S.y - box / 2 + (bob - HS * 0.05) * S.tuck).toFixed(2) + 'px,0)';
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     var f = S.f % N, a = Math.floor(f), b = (a + 1) % N, m = f - a; if (S.mode === 'sleep') { a = b = EYE; m = 0; }
     gl.uniform1f(U.b, box); gl.uniform1f(U.m, m); gl.uniform1f(U.o, S.br); gl.uniform2f(U.z, 1 / COLS, 1 / rows);
     gl.uniform4f(U.f, (a % COLS) / COLS, Math.floor(a / COLS) / rows, (b % COLS) / COLS, Math.floor(b / COLS) / rows);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, (ROWS + 1) * 2);
+    var rim = 0.343 + 0.044 * (C[a] * (1 - m) + C[b] * m);                       // where the bell ends in this drawn frame
+    gl.uniform2f(U.c, rim, 1); gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW); gl.drawElements(gl.TRIANGLES, ROWS * MC * 6, gl.UNSIGNED_SHORT, 0);
+    gl.uniform2f(U.c, rim, 0); gl.bufferData(gl.ARRAY_BUFFER, V2, gl.DYNAMIC_DRAW); gl.drawElements(gl.TRIANGLES, 24 * MC * 6, gl.UNSIGNED_SHORT, 0);
   }
   function bubbles(t, dt) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, air.width, air.height); ctx.setTransform(K, 0, 0, K, 0, 0);
@@ -177,8 +254,8 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
   function tick(dt) { var k = Math.max(1, Math.ceil(dt / 0.034)); for (var i = 0; i < k; i++) { clock += dt / k; swim(clock, dt / k); } }
   function frame(n) {
     requestAnimationFrame(frame); if (!ready || document.hidden) { last = n; return; }
-    var dt = Math.min(0.1, (n - last) / 1000 || 0); last = n; tick(dt); draw(clock); bubbles(clock, dt);
+    var dt = Math.min(0.1, (n - last) / 1000 || 0); last = n; tick(dt); reef(clock); draw(clock); bubbles(clock, dt);
   }
-  window.__gemV3test = function (sec, mode) { if (mode) { S.mode = mode; S.stay = true; } for (var i = 0; i < sec * 30; i++) { tick(1 / 30); draw(clock); bubbles(clock, 1 / 30); } return JSON.stringify({ x: S.x | 0, y: S.y | 0, a: +S.a.toFixed(2), v: S.v2 | 0, L: L | 0, mode: S.mode, sc: +S.sc.toFixed(2), bub: bub.length, ready: ready, err: gl.getError() }); };
+  window.__gemV3test = function (sec, mode) { if (mode) { S.mode = mode; S.stay = true; } for (var i = 0; i < sec * 30; i++) { tick(1 / 30); reef(clock); draw(clock); bubbles(clock, 1 / 30); } var bad = 0, wst = 0; for (var i2 = 0; i2 < ROWS; i2++) for (var j2 = 0; j2 <= MC; j2++) { var o1 = (i2 * (MC + 1) + j2) * 4, o2 = o1 + (MC + 1) * 4, sp = -(V[o2] - V[o1]) * Math.sin(TH[i2]) + (V[o2 + 1] - V[o1 + 1]) * Math.cos(TH[i2]); if (sp < 0) bad++; wst = Math.min(wst, sp); } return JSON.stringify({ fold: bad, x: S.x | 0, y: S.y | 0, a: +S.a.toFixed(2), v: S.v2 | 0, L: L | 0, mode: S.mode, sc: +S.sc.toFixed(2), bub: bub.length, ready: ready, err: gl.getError() }); };
   requestAnimationFrame(frame);
 })();
