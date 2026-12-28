@@ -5,7 +5,7 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
   'use strict';
   if (window.__gemV3) return; window.__gemV3 = 1;
   var C = window.GEM_V3_TABLE, base = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, '');
-  var FW = 240, FH = 400, COLS = 8, N = C.length, FPS = 9.6, PIV = 0.22, NECK = 0.375, ROWS = 52;
+  var FW = 240, FH = 400, COLS = 8, N = C.length, FPS = 8, PIV = 0.22, NECK = 0.375, ROWS = 52;
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // devices with animations switched off: she starts asleep; one tap on the shell wakes her, and the device remembers that
   try { if (localStorage.getItem('gemv3') === 'swim') still = false; } catch (e) { }
@@ -24,32 +24,46 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
   front.style.zIndex = 44; air.style.left = air.style.top = gem.style.left = gem.style.top = '0'; gem.style.willChange = 'transform';
   [back, air, gem, front].forEach(function (e) { e.setAttribute('aria-hidden', 'true'); });
   btn.type = 'button'; btn.setAttribute('aria-label', "Gem's shell house: tap to let Gem sleep or wake up"); btn.style.zIndex = 46;
-  back.innerHTML = '<img alt="" src="' + base + 'gem_house_back_pearl.webp">'; front.innerHTML = '<img alt="" src="' + base + 'gem_house_front_pearl.webp">';
+  // Daddy 12/28 7:58: the lid closes while she is out playing (nobody steals her pearls) and opens when she comes home. Three slices of one picture: bed, lid, crown.
+  back.innerHTML = ['56% 0 0 0', '0 0 43.6% 0', '0 37.5% 82.2% 37.5%'].map(function (c) { return '<img alt="" style="clip-path:inset(' + c + ');-webkit-clip-path:inset(' + c + ');transform-origin:50% 56.4%" src="' + base + 'gem_house_back_pearl.webp">'; }).join('');
+  var lid = back.children[1], crown = back.children[2], LID = 0.36, lk = 1, lt = 0; front.innerHTML = '<img alt="" src="' + base + 'gem_house_front_pearl.webp">';
   // art, height/width, size and place counted in shell sizes from the shell's bottom right corner
   var TOYS = [['coral', 1.02, 0.60, 1.62, 0.04, 40], ['snail', 0.625, 0.44, 1.30, -0.02, 45], ['coral2', 1.007, 0.52, 1.10, 0.14, 40], ['shells', 0.523, 0.46, 0.88, -0.05, 45], ['mush', 1.176, 0.62, 2.16, 0.0, 41]], kept = {}, held = null, bob = 0;
   try { kept = JSON.parse(localStorage.getItem('gemv3toys') || '{}') || {}; } catch (e) { }
-  TOYS = TOYS.map(function (a) { var o = { n: a[0], r: a[1], s: a[2], dx: a[3], dy: a[4], x: 0, y: 0, w: 0, h: 0, next: Math.random() * 3, e: el('div', 'gv3-toy', a[5]) }; o.e.setAttribute('aria-hidden', 'true'); o.e.innerHTML = '<img alt="" draggable="false" src="' + base + (o.n === 'snail' ? 'gem_oc_bien' : 'rewards/' + o.n) + '.webp">'; if (o.n === 'mush') { o.g = document.createElement('div'); o.g.style.cssText = 'position:absolute;left:-55%;top:-45%;width:210%;height:185%;pointer-events:none;z-index:-1;background:radial-gradient(closest-side at 42% 36%,rgba(186,150,255,.62),rgba(150,130,255,.22) 48%,transparent),radial-gradient(closest-side at 62% 48%,rgba(255,170,205,.45),transparent 80%),radial-gradient(closest-side at 32% 58%,rgba(120,240,225,.48),transparent 80%)'; o.e.appendChild(o.g); o.im = o.e.querySelector('img'); o.im.style.position = 'relative'; } grab(o); return o; });
-  function put(o) { o.x = Math.max(0, Math.min(W - o.w, o.x)); o.y = Math.max(0, Math.min(H - o.h, o.y)); o.e.style.transform = 'translate3d(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px,0)' + (held === o ? ' scale(1.1)' : ''); }
+  TOYS = TOYS.map(function (a) { var o = { n: a[0], r: a[1], s: a[2], dx: a[3], dy: a[4], x: 0, y: 0, w: 0, h: 0, next: Math.random() * 3, e: el('div', 'gv3-toy', a[5]) }; o.e.setAttribute('aria-hidden', 'true'); o.e.innerHTML = '<img alt="" draggable="false" src="' + base + (o.n === 'snail' ? 'gem_oc_bien' : 'rewards/' + o.n) + '.webp">'; if (o.n === 'mush') { o.g = document.createElement('div'); o.g.style.cssText = 'position:absolute;left:-18%;top:-14%;width:136%;height:120%;pointer-events:none;z-index:-1;background:radial-gradient(closest-side at 42% 36%,rgba(186,150,255,.62),rgba(150,130,255,.22) 48%,transparent),radial-gradient(closest-side at 62% 48%,rgba(255,170,205,.45),transparent 80%),radial-gradient(closest-side at 32% 58%,rgba(120,240,225,.48),transparent 80%)'; o.e.appendChild(o.g); o.im = o.e.querySelector('img'); o.im.style.position = 'relative'; } grab(o); return o; });
+  // Daddy 12/28 7:56: his own layout is where everything lies for every visitor - shells at Hoang Sa, conch at Truong Sa, mushroom by the map, a coral in each corner. They belong to the page, so they scroll with it and never cover the text; anyone may drag them.
+  var SPOT = { shells: [0.768, 0.545], snail: [0.833, 0.80], mush: [0.199, 0.73] }, reefKept = {}, map = null;
+  try { reefKept = JSON.parse(localStorage.getItem('gemv3reef') || '{}') || {}; } catch (e) { }
+  function mapBox() { var i = document.querySelector('.logo-wrap img'), r = i && i.getBoundingClientRect(); return r && r.width > 20 ? { x: r.left, y: r.top + window.pageYOffset, w: r.width, h: r.height } : { x: W / 2 - 160, y: 98, w: 320, h: 379 }; }
+  function up(o) { return o.fix ? 0 : window.pageYOffset; }
+  function put(o) { o.x = Math.max(0, Math.min(W - o.w, o.x)); o.y = Math.max(0, Math.min((o.fix ? H : document.documentElement.scrollHeight) - o.h, o.y)); o.e.style.transform = 'translate3d(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px,0)' + (held === o ? ' scale(1.1)' : ''); }
   function lay() {
+    map = mapBox(); var small = W < 700;
     TOYS.forEach(function (o) {
-      o.w = HS * o.s; o.h = o.w * o.r; o.e.style.width = o.w + 'px'; var k = kept[o.n];
-      if (k && isFinite(k[0]) && isFinite(k[1])) { o.x = k[0] * (W - o.w); o.y = k[1] * (H - o.h); } else { o.x = W - 22 - HS * o.dx - o.w / 2; o.y = H - 6 - HS * o.dy - o.h; }
+      var p = SPOT[o.n], k = reefKept[o.n]; o.fix = small && !p; o.e.style.position = o.fix ? 'fixed' : 'absolute';      // phones: the corals stay beside the shell
+      o.w = (p ? 99 * Math.max(0.62, map.w / 320) : HS) * o.s; o.h = o.w * o.r; o.e.style.width = o.w + 'px';
+      if (k && isFinite(k[0]) && isFinite(k[1]) && !o.fix === !k[2]) { o.x = o.fix ? k[0] * W : map.x + k[0] * map.w; o.y = o.fix ? k[1] * H : map.y + k[1] * map.h; }
+      else if (p) { o.x = map.x + p[0] * map.w - o.w / 2; o.y = map.y + p[1] * map.h - o.h / 2; }
+      else if (o.fix) { o.x = W - 22 - HS * (o.n === 'coral' ? 1.52 : 1.10) - o.w / 2; o.y = H - 6 - o.h; }
+      else { o.x = o.n === 'coral2' ? W * 0.043 - o.w / 2 : W - 22 - HS * 1.36 - o.w / 2; o.y = H - (o.n === 'coral2' ? 40 : 20) - o.h; }
       put(o);
     });
   }
   function grab(o) {
     var ox, oy, id = null;
-    o.e.addEventListener('pointerdown', function (e) { if (id !== null) return; id = e.pointerId; try { o.e.setPointerCapture(id); } catch (x) { } ox = e.clientX - o.x; oy = e.clientY - o.y; held = o; put(o); burst(o, 7); e.preventDefault(); });
-    o.e.addEventListener('pointermove', function (e) { if (e.pointerId !== id) return; o.x = e.clientX - ox; o.y = e.clientY - oy; put(o); if (Math.random() < 0.3) burst(o, 1); });
-    function drop(e) { if (e.pointerId !== id) return; id = null; held = null; put(o); burst(o, 5); kept[o.n] = [o.x / Math.max(1, W - o.w), o.y / Math.max(1, H - o.h)]; try { localStorage.setItem('gemv3toys', JSON.stringify(kept)); } catch (x) { } }
+    o.e.addEventListener('pointerdown', function (e) { if (id !== null) return; id = e.pointerId; try { o.e.setPointerCapture(id); } catch (x) { } ox = e.clientX - o.x; oy = e.clientY + up(o) - o.y; held = o; put(o); burst(o, 7); e.preventDefault(); });
+    o.e.addEventListener('pointermove', function (e) { if (e.pointerId !== id) return; o.x = e.clientX - ox; o.y = e.clientY + up(o) - oy; put(o); if (Math.random() < 0.3) burst(o, 1); });
+    function drop(e) { if (e.pointerId !== id) return; id = null; held = null; put(o); burst(o, 5); reefKept[o.n] = o.fix ? [o.x / W, o.y / H, 1] : [(o.x - map.x) / map.w, (o.y - map.y) / map.h, 0]; try { localStorage.setItem('gemv3reef', JSON.stringify(reefKept)); } catch (x) { } }
     o.e.addEventListener('pointerup', drop); o.e.addEventListener('pointercancel', drop);
   }
-  function burst(o, n) { while (n--) puff(o.x + o.w * rnd(0.2, 0.8), o.y + o.h * rnd(0.15, 0.6), HS * rnd(0.007, 0.018), rnd(-14, 14), rnd(-20, -5)); }
+  function burst(o, n) { var oy = o.y - up(o); if (oy < -o.h || oy > H + 40) return; while (n--) puff(o.x + o.w * rnd(0.2, 0.8), oy + o.h * rnd(0.15, 0.6), HS * rnd(0.007, 0.018), rnd(-14, 14), rnd(-20, -5)); }
   function reef(t) {                                                          // the shell rocks on the swell; every piece breathes its own bubbles
     bob = HS * 0.045 * Math.sin(t * 1.25) + HS * 0.012 * Math.sin(t * 2.1 + 1);
     var m = 'translate3d(' + (HS * 0.012 * Math.sin(t * 0.8)).toFixed(2) + 'px,' + (bob - HS * 0.05).toFixed(2) + 'px,0) rotate(' + (1.6 * Math.sin(t * 0.95 + 0.6)).toFixed(2) + 'deg)';
     back.style.transform = front.style.transform = m;
-    TOYS.forEach(function (o) { if (o.g) { var gw = 0.5 + 0.5 * Math.sin(t * 0.9); o.g.style.opacity = (0.22 + 0.78 * gw * gw).toFixed(3); o.im.style.filter = 'brightness(' + (0.92 + 0.36 * gw).toFixed(3) + ')'; }   // the mushroom breathes light, slowly
+    var dl = Math.min(0.1, Math.max(0, t - lt)), near = S.mode === 'sleep' || (S.mode === 'home' && Math.hypot(home.x - S.x, home.y - S.y) < L * 2.6) || (S.mode === 'swim' && t - (S.wk || -99) < 7 && Math.hypot(home.x - S.x, home.y - S.y) < L * 1.2); lt = t;
+    lk += ((near ? 1 : LID) - lk) * Math.min(1, dl * (near ? 1.3 : 0.7)); lid.style.transform = 'scaleY(' + lk.toFixed(4) + ')'; crown.style.transform = 'translateY(' + ((0.564 - 0.172) * (1 - lk) * 100).toFixed(2) + '%)';
+    TOYS.forEach(function (o) { if (o.g) { var gw = 0.5 + 0.5 * Math.sin(t * 0.9); o.g.style.opacity = (0.06 + 0.20 * gw * gw).toFixed(3); o.im.style.filter = 'brightness(' + (0.92 + 0.22 * gw).toFixed(3) + ')'; }   // the mushroom breathes light, slowly
       if (t > o.next) { o.next = t + (R() < 0.45 ? rnd(0.15, 0.35) : rnd(1.2, 3)); burst(o, 1); } });
     for (var z = 0; z < 2; z++) if (t > side[z]) { side[z] = t + (R() < 0.85 ? rnd(0.05, 0.14) : rnd(0.3, 0.7)); puff(HX + HS * (z ? rnd(0.95, 1.09) : rnd(-0.09, 0.05)), HY + HS * rnd(0.55, 0.95), HS * rnd(0.005, 0.012), rnd(-3, 3), -6); }   // Daddy 12/28: tiny bubbles up both sides of the shell
     if (t > airNext) { airNext = t + (R() < 0.6 ? rnd(0.12, 0.3) : rnd(1, 2.2)); puff(home.x + HS * rnd(-0.42, 0.48), home.y + HS * rnd(0.05, 0.4), HS * rnd(0.007, 0.018), rnd(-6, 6), -8); }
@@ -144,7 +158,7 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
         var nr = G.sink ? 1 : Math.max(0, Math.min(1, 0.55 * (1 - (dw - L * 0.5) / (L * 0.7)))), wa = Math.atan2(ex, -ey), up = -0.32;
         var o1 = Math.atan2(Math.sin(wa - S.a), Math.cos(wa - S.a)) * (1 - nr) + Math.atan2(Math.sin(up - S.a), Math.cos(up - S.a)) * nr;
         S.av += (Math.max(-0.48, Math.min(0.48, o1 * 0.7)) - S.av) * Math.min(1, dt * 1.3); S.a += S.av * dt;
-        S.v += L * 0.86 * dc * (1 - 0.8 * nr); S.v *= Math.pow(0.976, dt * 60); go = S.v2 = S.v;
+        S.pw = (S.pw || 0) + L * 0.62 * dc * (1 - 0.8 * nr); var give2 = S.pw * (1 - Math.exp(-dt / 0.55)); S.pw -= give2; S.v += give2; S.v *= Math.pow(0.982, dt * 60); go = S.v2 = S.v;
         var mvx = Math.sin(S.a) * S.v, mvy = -Math.cos(S.a) * S.v;
         if (!G.sink) { S.x += mvx * dt; S.y += mvy * dt; var past = dw < L * 1.5 && dw > (G.dw || 1e9) + 0.05; G.dw = dw; S.x = Math.max(L * 0.2, Math.min(W - L * 0.2, S.x)); if (dw < L * 0.62 || past || t - G.t0 > 26) { G.sink = t; G.vx = mvx; G.vy = mvy; S.v = 0; } }
         else { G.w = Math.min(1.35, G.w + dt * 0.7); G.vx += ((home.x - S.x) * G.w * G.w - 2 * G.w * G.vx) * dt; G.vy += ((home.y - S.y) * G.w * G.w - 2 * G.w * G.vy) * dt; S.x += G.vx * dt; S.y += G.vy * dt; if (hd < 9 && Math.hypot(G.vx, G.vy) < 16) { S.av = 0; sleep(t); } }
@@ -153,7 +167,8 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
       want += 0.42 * Math.sin(t * 0.37) + 0.2 * Math.sin(t * 0.21 + 1.3);  // long soft curves
       var dA = Math.atan2(Math.sin(want - S.a), Math.cos(want - S.a)), wm = Math.min(0.34, 0.02 + S.v / (0.8 * L)), w = Math.max(-wm, Math.min(wm, dA * 0.4));
       S.av += (w - S.av) * Math.min(1, dt * 1.7); S.a += S.av * dt;
-      S.v += L * 0.64 * dc * (0.40 + 0.60 * Math.min(1, (t - (S.wk || -99)) / 8)) ; S.v *= Math.pow(0.976, dt * 60);   // Daddy 12/27: the old v1 swim - a clear push on every squeeze, then the water slows her
+      S.pw = (S.pw || 0) + L * 0.46 * dc * (0.40 + 0.60 * Math.min(1, (t - (S.wk || -99)) / 8)); var give = S.pw * (1 - Math.exp(-dt / 0.55)); S.pw -= give; S.v += give; S.v *= Math.pow(0.982, dt * 60);   // Daddy 12/28 7:54: the push flows out softly and she glides, no yank
+        // Daddy 12/27: the old v1 swim - a clear push on every squeeze, then the water slows her
       S.v2 = S.v;
       go = S.v2;
       S.x += Math.sin(S.a) * go * dt; S.y -= Math.cos(S.a) * go * dt;
@@ -253,6 +268,7 @@ AC[o >> 2] = ac; AL[o >> 2] = al;
   }
   var clock = 0, last = 0;
   S.until = 260; goal(0);
+  if (!still) lk = LID;
   if (still) { S.mode = 'sleep'; S.stay = true; S.x = home.x; S.y = home.y; S.sc = 0.56; S.tuck = 1; S.a = -0.42; }
   function tick(dt) { var k = Math.max(1, Math.ceil(dt / 0.034)); for (var i = 0; i < k; i++) { clock += dt / k; swim(clock, dt / k); } }
   function frame(n) {
@@ -260,5 +276,6 @@ AC[o >> 2] = ac; AL[o >> 2] = al;
     var dt = Math.min(0.1, (n - last) / 1000 || 0); last = n; tick(dt); reef(clock); draw(clock); bubbles(clock, dt);
   }
   window.__gemV3test = function (sec, mode) { if (mode) { S.mode = mode; S.stay = true; } for (var i = 0; i < sec * 30; i++) { tick(1 / 30); reef(clock); draw(clock); bubbles(clock, 1 / 30); } var bad = 0, wst = 0; for (var i2 = 0; i2 < ROWS; i2++) for (var j2 = 0; j2 <= MC; j2++) { var o1 = (i2 * (MC + 1) + j2) * 4, o2 = o1 + (MC + 1) * 4, sp = -(V[o2] - V[o1]) * Math.sin(TH[i2]) + (V[o2 + 1] - V[o1 + 1]) * Math.cos(TH[i2]); if (sp < 0) bad++; wst = Math.min(wst, sp); } return JSON.stringify({ fold: bad, x: S.x | 0, y: S.y | 0, a: +S.a.toFixed(2), v: S.v2 | 0, L: L | 0, mode: S.mode, sc: +S.sc.toFixed(2), bub: bub.length, ready: ready, err: gl.getError() }); };
+  addEventListener('load', lay); setTimeout(lay, 900); setTimeout(lay, 3000);      // the map may still be loading
   requestAnimationFrame(frame);
 })();
