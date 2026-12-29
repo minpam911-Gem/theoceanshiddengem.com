@@ -1,71 +1,73 @@
 /* THE OCEAN'S HIDDEN GEM - the pearl sea turtle, Gem's friend (Daddy + Son 12/28/2026).
-   She paddles slowly, glides, turns in every direction and now and then swims a full circle. Gem's own files are not touched. */
+   She paddles slowly across the sea, a little up, a little down, leaves the picture and comes back. Fine bubbles from her nose. Gem's own files are not touched. */
 (function () {
   'use strict';
   if (window.__gemTurtle) return; window.__gemTurtle = 1;
   var base = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, '');
-  var FW = 300, FH = 205, COLS = 8, N = 48, TAU = Math.PI * 2;
+  var FW = 300, FH = 205, COLS = 8, N = 48;
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   try { if (localStorage.getItem('gemv3') === 'swim') still = false; } catch (e) { }
   if (still) return;
   var cv = document.createElement('canvas'), g = cv.getContext('2d'), img = new Image();
   cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:40;will-change:transform';
-  var W, H, L, B, D, x, y, th, v = 0, w = 0, f = 1, side = 1, roll = 1, from = 1, ph = 0, hold = 1, loop = 0, dir = 1, nextLoop = 25, tx, ty, tl = 0, far = null, look = 0;
+  var W, H, L, B, D, x, y, p = 0, v = 0, w = 0, side = 1, ph = 0, hold = 1, rest = 0, ty, tl = 0, look = 0;
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function size() {
     W = document.documentElement.clientWidth; H = window.innerHeight; D = Math.min(2, window.devicePixelRatio || 1);
     L = Math.max(92, Math.min(190, W * 0.135)); B = Math.ceil(L * 1.3); cv.width = cv.height = Math.round(B * D); cv.style.width = cv.style.height = B + 'px';
   }
   function top() { return Math.max(0, H * 0.24 - (window.pageYOffset || 0)) + L * 0.55; }
-  function aim() { tx = rnd(L * 0.7, W - L * 0.7); ty = rnd(top(), Math.max(top() + 1, H - L * 0.6)); tl = rnd(9, 16); }
-  function diff(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+  function aim() { ty = rnd(top(), Math.max(top() + 1, H - L * 0.6)); tl = rnd(14, 26); }
   function step(dt) {
-    // paddle, then a long glide
+    // Daddy 12/28: only the flippers move her - the open flipper sweeps back and she goes, then she slows down again
     var push = 0;
-    if (hold > 0) hold -= dt; else { ph += dt / 5; if (ph >= 1) { ph = 0; hold = rnd(0.8, 2.6); } if (ph > 0.4 && ph < 0.9) push = Math.sin((ph - 0.4) / 0.5 * Math.PI); }
-    v += (push * 0.26 + 0.035) * L * dt; v *= Math.exp(-dt / 2.6);
-    look -= dt; tl -= dt; nextLoop -= dt;
-    if (look <= 0) {
-      look = 0.5; far = null;
-      var c = document.querySelectorAll('canvas.gv3'); for (var i = 0; i < c.length; i++) if (c[i].style.zIndex === '43') { var r = c[i].getBoundingClientRect(); if (r.width) far = [r.left + r.width / 2, r.top + r.height / 2]; }
+    if (hold > 0) hold -= dt; else { ph += dt / 2.8; if (ph >= 1) { ph = 0; hold = rnd(0.1, 0.5); } if (ph > 0.5 && ph < 0.95) push = Math.sin((ph - 0.5) / 0.45 * Math.PI); }
+    v += (push * 0.22 + 0.004) * L * dt; v *= Math.exp(-dt / 1.3);
+    look -= dt; tl -= dt;
+    if (tl <= 0 || Math.abs(ty - y) < L * 0.12) aim();
+    if (look <= 0) {   // Gem ahead: pass above or below her
+      look = 0.5;
+      var c = document.querySelectorAll('canvas.gv3'); for (var i = 0; i < c.length; i++) if (c[i].style.zIndex === '43') { var r = c[i].getBoundingClientRect(), gx = r.left + r.width / 2, gy = r.top + r.height / 2; if (r.width && Math.abs(gx - x) < L * 1.5 && Math.abs(gy - y) < L) { ty = y >= gy ? gy + L * 1.3 : gy - L * 1.3; if (ty > H - L * 0.5) ty = gy - L * 1.3; if (ty < top()) ty = gy + L * 1.3; tl = 8; } }
     }
-    var dx = tx - x, dy = ty - y, want;
-    if (tl <= 0 || dx * dx + dy * dy < L * L * 0.5) aim();
-    var t = top(), in0 = x > L * 0.9 && x < W - L * 0.9 && y > t + L * 0.3 && y < H - L * 0.9;
-    if (!loop && nextLoop <= 0 && in0 && f === side) {
-      // the circle needs room on the side she turns to
-      var R = v / 0.42 + L * 0.1; dir = Math.random() < 0.5 ? 1 : -1;
-      var cx = x - Math.sin(th) * R * dir, cy = y + Math.cos(th) * R * dir;
-      if (cx > R + L * 0.5 && cx < W - R - L * 0.5 && cy > R + t && cy < H - R - L * 0.5) { loop = TAU; nextLoop = rnd(45, 80); } else nextLoop = 3;
-    }
-    if (loop > 0) { want = 0.42 * dir; loop -= Math.abs(w) * dt; if (loop <= 0) { loop = 0; aim(); } }
-    else {
-      want = Math.max(-0.34, Math.min(0.34, diff(Math.atan2(dy, dx) - th) * 0.6));
-      if (far) { var ax = x - far[0], ay = y - far[1], q = Math.sqrt(ax * ax + ay * ay); if (q < L * 1.2) want = Math.max(-0.4, Math.min(0.4, diff(Math.atan2(ay, ax) - th))); }
-    }
-    w += (want - w) * Math.min(1, dt * 1.1); th = diff(th + w * dt);
-    x += Math.cos(th) * v * dt; y += Math.sin(th) * v * dt;
-    x = Math.max(L * 0.35, Math.min(W - L * 0.35, x)); y += (Math.max(t - L * 0.1, Math.min(H - L * 0.4, y)) - y) * Math.min(1, dt * 1.5);
-    // her back stays up: when she has turned round she rolls over softly, never in the middle of a circle
-    var c0 = Math.cos(th); if (!loop && roll >= 1 && c0 * side < -0.12) { from = f; side = -side; roll = 0; }
-    if (roll < 1) { roll = Math.min(1, roll + dt / 1.5); var k = roll * roll * (3 - 2 * roll); f = from + (side - from) * k; if (roll >= 1) f = side; }
+    // Daddy 12/28 21:10: she swims up and down with her back always up - no circles, no spinning, no rolling over
+    var t = top(), goal = Math.max(t, Math.min(H - L * 0.45, ty)), want = Math.max(-0.42, Math.min(0.42, (goal - y) / (L * 1.6)));
+    w += ((want - p) * 0.5 - w) * Math.min(1, dt * 1.2); p += w * dt;
+    x += side * Math.cos(p) * v * dt; y += Math.sin(p) * v * dt;
+    if (y < t - L * 0.2) y += (t - L * 0.2 - y) * Math.min(1, dt);
+    if (y > H - L * 0.3) y = H - L * 0.3;
+    // out of the picture on one side, a short rest, then she comes back the other way at another depth
+    if (side > 0 ? x > W + L * 0.62 : x < -L * 0.62) { rest += dt; if (rest > 3) { rest = 0; side = -side; p = 0; w = 0; aim(); y = ty; aim(); } }
   }
   function cell(i, a) { i = (i + N) % N; g.globalAlpha = a; g.drawImage(img, (i % COLS) * FW, Math.floor(i / COLS) * FH, FW, FH, -L / 2, -L * FH / FW / 2, L, L * FH / FW); }
   function draw() {
-    var s = Math.abs(f) < 0.22 ? (f < 0 ? -0.22 : 0.22) : f, q = ph * N, i = Math.floor(q), k = q - i;
-    g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, B, B); g.translate(B / 2, B / 2); g.rotate(th); g.scale(-1, s);
+    var q = ((1 - ph) % 1) * N, i = Math.floor(q), k = q - i;
+    g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, B, B); g.translate(B / 2, B / 2); g.scale(-side, 1); g.rotate(-p);
     cell(i, 1); if (k > 0.02) cell(i + 1, k); g.globalAlpha = 1;
     cv.style.transform = 'translate3d(' + (x - B / 2).toFixed(2) + 'px,' + (y - B / 2).toFixed(2) + 'px,0)';
   }
+  // Daddy 12/28: a turtle breathes slowly - now and then two to four very fine bubbles leave her nose
+  var air = 4;
+  function puff() {
+    var n = 2 + Math.floor(Math.random() * 3);
+    for (var i = 0; i < n; i++) setTimeout(function () {
+      var e = document.createElement('div'), d = rnd(1.6, 3.6) * (L < 120 ? 0.85 : 1), lx = L * 0.435, ly = -L * 0.2, c = Math.cos(p), s = Math.sin(p);
+      if (!e.animate) return;
+      e.setAttribute('aria-hidden', 'true');
+      e.style.cssText = 'position:fixed;pointer-events:none;z-index:40;border-radius:50%;box-sizing:border-box;border:1px solid rgba(205,240,250,.75);background:rgba(170,225,240,.18);left:' + (x + side * (lx * c - ly * s) - d / 2) + 'px;top:' + (y + lx * s + ly * c - d / 2) + 'px;width:' + d + 'px;height:' + d + 'px';
+      document.body.appendChild(e);
+      var a = rnd(-5, 5), h = rnd(38, 75), T = rnd(2600, 4200);
+      e.animate([{ transform: 'translate(0,0)', opacity: 0 }, { transform: 'translate(' + a + 'px,' + -h * 0.25 + 'px)', opacity: 0.8, offset: 0.25 }, { transform: 'translate(' + -a + 'px,' + -h * 0.65 + 'px)', opacity: 0.6, offset: 0.65 }, { transform: 'translate(' + a * 0.6 + 'px,' + -h + 'px)', opacity: 0 }], { duration: T, easing: 'linear' }).onfinish = function () { e.remove(); };
+    }, i * rnd(160, 340));
+  }
   var last = 0;
-  function run(t) { var dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; step(dt); draw(); requestAnimationFrame(run); }
+  function run(t) { var dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; air -= dt; if (air <= 0) { air = rnd(7, 12); puff(); } step(dt); draw(); requestAnimationFrame(run); }
   function start() {
-    size(); x = -L * 0.2; y = Math.min(H * 0.62, H - L); th = -0.05; v = L * 0.25; aim(); tx = W * 0.6; ty = H * 0.55; document.body.appendChild(cv);
+    size(); x = -L * 0.2; y = Math.min(H * 0.62, H - L); v = L * 0.06; aim(); document.body.appendChild(cv);
     window.addEventListener('resize', function () { size(); aim(); }); requestAnimationFrame(run);
   }
-  window.__turtleTest = function (sec) { for (var i = 0; i < sec * 30; i++) step(1 / 30); draw(); return [x / W, y / H, th, f, v / L, loop, side].map(function (n) { return +n.toFixed(3); }); };
-  window.__turtleLoop = function () { nextLoop = 0; };
+  window.__turtleTest = function (sec) { for (var i = 0; i < sec * 30; i++) step(1 / 30); draw(); return [x / W, y / H, p, v / L, side].map(function (n) { return +n.toFixed(3); }); };
+  window.__turtlePuff = puff;
   img.onload = start;
   function load() { setTimeout(function () { img.src = base + 'gem_rua.webp'; }, 600); }
   if (document.readyState === 'complete') load(); else window.addEventListener('load', load);
