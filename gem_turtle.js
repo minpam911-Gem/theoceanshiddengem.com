@@ -23,7 +23,7 @@
     // Daddy 12/28: only the flippers move her - the open flipper sweeps back and she goes, then she slows down again
     var push = 0;
     if (hold > 0) hold -= dt; else { ph += dt / 2.8; if (ph >= 1) { ph = 0; hold = rnd(0.1, 0.5); } if (ph > 0.5 && ph < 0.95) push = Math.sin((ph - 0.5) / 0.45 * Math.PI); }
-    v += (push * 0.22 + 0.004) * L * dt; v *= Math.exp(-dt / 1.3);
+    v += (push * 0.19 + 0.003) * L * dt; v *= Math.exp(-dt / 1.3);
     look -= dt; tl -= dt;
     if (tl <= 0 || Math.abs(ty - y) < L * 0.12) aim();
     if (look <= 0) {   // Gem ahead: pass above or below her
@@ -69,6 +69,6 @@
   window.__turtleTest = function (sec) { for (var i = 0; i < sec * 30; i++) step(1 / 30); draw(); return [x / W, y / H, p, v / L, side].map(function (n) { return +n.toFixed(3); }); };
   window.__turtlePuff = puff;
   img.onload = start;
-  function load() { setTimeout(function () { img.src = base + 'gem_rua.webp'; }, 600); }
+  function load() { setTimeout(function () { img.src = base + 'gem_rua.webp?v=2'; }, 600); }
   if (document.readyState === 'complete') load(); else window.addEventListener('load', load);
 })();
