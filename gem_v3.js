@@ -40,12 +40,12 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
   function lay() {
     map = mapBox(); var small = W < 700;
     TOYS.forEach(function (o) {
-      var p = SPOT[o.n], k = reefKept[o.n]; o.fix = small && !p; o.e.style.position = o.fix ? 'fixed' : 'absolute';      // phones: the corals stay beside the shell
-      o.w = (p ? 99 * Math.max(0.62, map.w / 320) : HS) * o.s; o.h = o.w * o.r; o.e.style.width = o.w + 'px';
+      var p = SPOT[o.n], k = reefKept[o.n]; o.fix = !p; o.e.style.position = o.fix ? 'fixed' : 'absolute';      // Daddy 12/30: the two corals stay still on the screen while the page scrolls; only a hand moves them
+      o.w = (p ? 99 * Math.max(0.62, map.w / 320) : HT) * o.s; o.h = o.w * o.r; o.e.style.width = o.w + 'px';
       if (k && isFinite(k[0]) && isFinite(k[1]) && !o.fix === !k[2]) { o.x = o.fix ? k[0] * W : map.x + k[0] * map.w; o.y = o.fix ? k[1] * H : map.y + k[1] * map.h; }
       else if (p) { o.x = map.x + p[0] * map.w - o.w / 2; o.y = map.y + p[1] * map.h - o.h / 2; }
-      else if (o.fix) { o.x = W - 22 - HS * (o.n === 'coral' ? 1.52 : 1.10) - o.w / 2; o.y = H - 6 - o.h; }
-      else { o.x = o.n === 'coral2' ? W * 0.043 - o.w / 2 : W - 22 - HS * 1.36 - o.w / 2; o.y = H - (o.n === 'coral2' ? 40 : 20) - o.h; }
+      else if (small) { o.x = W - 22 - HT * (o.n === 'coral' ? 1.52 : 1.10) - o.w / 2; o.y = H - 6 - o.h; }
+      else { o.x = o.n === 'coral2' ? W * 0.043 - o.w / 2 : W - 22 - HT * 1.36 - o.w / 2; o.y = H - (o.n === 'coral2' ? 40 : 20) - o.h; }
       put(o);
     });
   }
@@ -69,7 +69,7 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
     if (t > airNext) { airNext = t + (R() < 0.6 ? rnd(0.12, 0.3) : rnd(1, 2.2)); puff(home.x + HS * rnd(-0.42, 0.48), home.y + HS * rnd(0.05, 0.4), HS * rnd(0.007, 0.018), rnd(-6, 6), -8); }
   }
   var side = [0, 0.4], airNext = 0, HX = 0, HY = 0;
-  var ctx = air.getContext('2d'), W, H, L, HS, home, dpr, box, K = 1;
+  var ctx = air.getContext('2d'), W, H, L, HS, HT, home, dpr, box, K = 1;
   var gl = gem.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!gl) return;
 
@@ -77,9 +77,9 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
   function size() {
     W = document.documentElement.clientWidth || innerWidth; H = innerHeight; dpr = Math.min(2, window.devicePixelRatio || 1);
     L = Math.max(165, Math.min(270, Math.min(H * 0.30, W * 0.50)));          // whole Gem, ears to tail tip
-    HS = W < 600 ? 86 : Math.max(92, Math.min(150, L * 0.56));
+    HT = W < 600 ? 86 : Math.max(92, Math.min(150, L * 0.56)); HS = Math.round(HT * 0.85);   // Daddy 12/30: shell bed 15% smaller; coral, snails and shells around it keep their size (HT)
     [back, front, btn].forEach(function (e) { e.style.width = e.style.height = HS + 'px'; });
-    var kh = kept.house, sx = kh && isFinite(kh[0]) && isFinite(kh[1]) ? kh[0] * (W - HS) : W - HS - 22, sy = kh && isFinite(kh[0]) && isFinite(kh[1]) ? kh[1] * (H - HS) : H - HS - 10; house(sx, sy);
+    var kh = kept.house, sx = kh && isFinite(kh[0]) && isFinite(kh[1]) ? kh[0] * (W - HS) : W - HS - 22 - (HT - HS) / 2, sy = kh && isFinite(kh[0]) && isFinite(kh[1]) ? kh[1] * (H - HS) : H - HS - 10; house(sx, sy);
     K = Math.min(1.5, dpr); air.width = W * K; air.height = H * K; air.style.width = W + 'px'; air.style.height = H + 'px';
     box = Math.ceil(L * 2.1); gem.width = gem.height = Math.round(box * dpr); gem.style.width = gem.style.height = box + 'px';
     gl.viewport(0, 0, gem.width, gem.height); lay();
@@ -98,13 +98,22 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
   var loc = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   var rows = Math.ceil(N / COLS), ready = false, img = new Image();
+  // Daddy 12/30: asleep her lids hang down and the lashes lie below them, like Gem in OceanGemMath. Only her closed-eyes picture gets this little patch.
+  var LIDC = -1, LID_AT = [70, 98], lids = new Image(); lids.src = 'data:image/png;base64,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';
+  function lashes(im) {
+    var c = document.createElement('canvas'), x = c.getContext('2d'), k = window.GEM_V3_SLEEP || 0; c.width = im.naturalWidth; c.height = im.naturalHeight;
+    if (!x || !lids.naturalWidth) return im; x.drawImage(im, 0, 0); var nx = N % COLS * FW, ny = Math.floor(N / COLS) * FH; x.clearRect(nx, ny, FW, FH); x.drawImage(im, k % COLS * FW, Math.floor(k / COLS) * FH, FW, FH, nx, ny, FW, FH); LIDC = N;   // the sleeping face gets the free cell after the last frame, so a blink while swimming keeps its own picture
+    x.translate(nx + LID_AT[0], ny + LID_AT[1]); x.clearRect(0, 0, lids.naturalWidth, lids.naturalHeight); x.drawImage(lids, 0, 0);
+    return c;
+  }
   img.onload = function () {
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, lashes(img));
     [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); });
     ready = true;
   };
-  img.src = base + 'gem_v3.webp';
+  function fetchGem() { if (!img.src) img.src = base + 'gem_v3.webp'; }
+  if (lids.complete) fetchGem(); else lids.onload = lids.onerror = fetchGem;   // the lids first, then the whole picture
   gem.addEventListener('webglcontextlost', function () { ready = false; gem.style.display = 'none'; });
 
   size();
@@ -163,7 +172,7 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
         S.pw = (S.pw || 0) + L * 0.62 * dc * (1 - 0.8 * nr); var give2 = S.pw * (1 - Math.exp(-dt / 0.55)); S.pw -= give2; S.v += give2; S.v *= Math.pow(0.982, dt * 60); go = S.v2 = S.v;
         var mvx = Math.sin(S.a) * S.v, mvy = -Math.cos(S.a) * S.v;
         if (!G.sink) { S.x += mvx * dt; S.y += mvy * dt; var past = dw < L * 1.5 && dw > (G.dw || 1e9) + 0.05; G.dw = dw; S.x = Math.max(L * 0.2, Math.min(W - L * 0.2, S.x)); if (dw < L * 0.62 || past || t - G.t0 > 26) { G.sink = t; G.vx = mvx; G.vy = mvy; S.v = 0; } }
-        else { G.w = Math.min(1.35, G.w + dt * 0.7); G.vx += ((home.x - S.x) * G.w * G.w - 2 * G.w * G.vx) * dt; G.vy += ((home.y - S.y) * G.w * G.w - 2 * G.w * G.vy) * dt; S.x += G.vx * dt; S.y += G.vy * dt; if (hd < 9 && Math.hypot(G.vx, G.vy) < 16) { S.av = 0; sleep(t); } }
+        else { G.w = Math.min(0.35 + 0.85 * S.tuck, G.w + dt * 0.7); G.vx += ((home.x - S.x) * G.w * G.w - 2 * G.w * G.vx) * dt; G.vy += ((home.y - S.y) * G.w * G.w - 2 * G.w * G.vy) * dt; S.x += G.vx * dt; S.y += G.vy * dt; if (hd < 9 && Math.hypot(G.vx, G.vy) < 16) { S.av = 0; sleep(t); } }
       } else {
       var want = Math.atan2(dx, -dy);
       want += 0.42 * Math.sin(t * 0.37) + 0.2 * Math.sin(t * 0.21 + 1.3);  // long soft curves
@@ -186,10 +195,10 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
         puff(bx + rnd(-1, 1) * L * 0.045, by + rnd(-1, 1) * L * 0.03, L * rnd(0.0025, 0.0065), -Math.sin(S.a) * go * 0.25 + rnd(-4, 4), Math.cos(S.a) * go * 0.25);
       }
     }
-    var sleepy = S.mode === 'sleep', ns = sleepy ? 0.56 : S.mode === 'home' ? 0.56 + 0.44 * Math.max(0, Math.min(1, (hd - HS * 0.12) / (L * 0.42))) : Math.min(1, 0.56 + Math.max(0, hd - HS * 0.35) / (L * 0.5));
-    S.sc += (ns - S.sc) * Math.min(1, dt * (sleepy ? 1 : 0.8));
-    var tk = sleepy ? 1 : S.mode === 'home' ? Math.max(0, Math.min(1, 1 - (hd - HS * 0.06) / (L * 0.16))) : Math.max(0, 1 - hd / (HS * 0.8));
-    S.tuck += (tk - S.tuck) * Math.min(1, dt * 1.3);
+    var sleepy = S.mode === 'sleep', ns = sleepy ? 0.476 : S.mode === 'home' ? 0.476 + 0.524 * Math.max(0, Math.min(1, (hd - HS * 0.35) / (L * 0.55))) : Math.min(1, 0.476 + Math.max(0, hd - HS * 0.35) / (L * 0.5));
+    var inn = S.mode === 'home' && S.hp && S.hp.sink; S.sc += (ns - S.sc) * Math.min(1, dt * (inn ? 1.6 : sleepy ? 1 : 0.8));
+    var tk = sleepy ? 1 : S.mode === 'home' ? (inn ? Math.max(0, Math.min(1, 1.35 - hd / (L * 0.72))) : 0) : Math.max(0, 1 - hd / (HS * 1.25));   // Daddy 12/30: she gathers her tail while she is still above the shell, then sinks in - it never hangs out under the bed
+    S.tuck += (tk - S.tuck) * Math.min(1, dt * (inn ? 1.9 : 1.3));
     S.br += ((sleepy ? 0.80 + 0.08 * Math.sin(t * 1.3) : 1) - S.br) * Math.min(1, dt * 1.5);
     if (sleepy && !(c > 0.9 && c > C[(Math.floor(fr) + n - 2) % n])) S.f += dt * FPS * 0.7; else if (sleepy) S.f = S.f; else S.f += dt * FPS * (S.mode === 'home' && !(S.hp && S.hp.sink) ? 1.12 : 1);
     // tail: every piece follows the path of the piece before it, like a ribbon drawn through water; a turn of the head never sweeps it sideways
@@ -246,17 +255,33 @@ AC[o >> 2] = ac; AL[o >> 2] = al;
       var aa = 0, bb = 0, gg = 0, y5 = 6, r0 = nk - 2; for (q = -y5; q <= y5; q++) { var i3 = Math.max(Math.min(i, r0), Math.min(ROWS, i + q)), g3 = Math.exp(-q * q / 26), o3 = i3 * (MC + 1) + j; aa += g3 * AC[o3]; bb += g3 * AL[o3]; gg += g3; }
       aa /= gg; bb /= gg; o = (i * (MC + 1) + j) * 4; V[o] = CX[i] + Math.cos(TS[i]) * aa - Math.sin(TS[i]) * bb; V[o + 1] = CY[i] + Math.sin(TS[i]) * aa + Math.cos(TS[i]) * bb; V[o + 2] = j / MC; V[o + 3] = i / ROWS;
     }
+    // Daddy 12/30: asleep, the two sides of the umbrella beside her face rise and sink with the swell; they follow the water a little late, the edge most of all, and the face stays still
+    if (S.tuck > 0.02) for (i = 0; i <= ROWS; i++) for (j = 0; j <= MC; j++) {
+      var kk = 2 * j / MC - 1, ed = Math.max(0, (Math.abs(kk) - 0.30) / 0.70), dw2 = Math.max(0, Math.min(1, (i / ROWS - 0.14) / 0.20)), am = S.tuck * Hh * Math.pow(ed, 1.4) * dw2 * dw2 * (3 - 2 * dw2);
+      if (!am) continue; var late = 1.1 + 0.9 * ed + (kk > 0 ? 0.45 : 0), up2 = am * (0.034 * Math.sin(t * 1.25 - late) + 0.010 * Math.sin(t * 2.1 + 1 - late)), out2 = am * 0.020 * Math.sin(t * 1.25 - late - 0.9) * (kk < 0 ? -1 : 1);
+      o = (i * (MC + 1) + j) * 4; var ddx = Math.cos(S.a) * out2 - Math.sin(S.a) * up2, ddy = Math.sin(S.a) * out2 + Math.cos(S.a) * up2; V[o] += ddx; V[o + 1] += ddy; V2[o] += ddx; V2[o + 1] += ddy;
+    }
     gem.style.transform = 'translate3d(' + (S.x - box / 2).toFixed(2) + 'px,' + (S.y - box / 2 + (bob - HS * 0.05) * S.tuck).toFixed(2) + 'px,0)';
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     var f = S.f % N, a = Math.floor(f), b = (a + 1) % N, m = f - a; if (S.mode === 'sleep') { a = b = EYE; m = 0; }
     gl.uniform1f(U.b, box); gl.uniform1f(U.m, m); gl.uniform1f(U.o, S.br); gl.uniform2f(U.z, 1 / COLS, 1 / rows);
-    gl.uniform4f(U.f, (a % COLS) / COLS, Math.floor(a / COLS) / rows, (b % COLS) / COLS, Math.floor(b / COLS) / rows);
+    var ca = a, cb = b; if (S.mode === 'sleep' && LIDC >= 0) ca = cb = LIDC;
+    gl.uniform4f(U.f, (ca % COLS) / COLS, Math.floor(ca / COLS) / rows, (cb % COLS) / COLS, Math.floor(cb / COLS) / rows);
     var rim = 0.343 + 0.044 * (C[a] * (1 - m) + C[b] * m);                       // where the bell ends in this drawn frame
     gl.uniform1f(U.h, S.tuck); gl.uniform2f(U.c, rim, 1); gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW); gl.drawElements(gl.TRIANGLES, ROWS * MC * 6, gl.UNSIGNED_SHORT, 0);
     gl.uniform2f(U.c, rim, 0); gl.bufferData(gl.ARRAY_BUFFER, V2, gl.DYNAMIC_DRAW); gl.drawElements(gl.TRIANGLES, 24 * MC * 6, gl.UNSIGNED_SHORT, 0);
   }
+  var nite = 0, LIDSTAR = [[0.20, 0.40, 0.85], [0.29, 0.26, 1.0], [0.42, 0.20, 0.8], [0.62, 0.20, 1.05], [0.76, 0.24, 0.8], [0.87, 0.38, 1.0], [0.52, 0.30, 0.7]].map(function (p) { return p.concat(Math.random() * 6.28, 0.5 + Math.random() * 0.9); });
   function bubbles(t, dt) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, air.width, air.height); ctx.setTransform(K, 0, 0, K, 0, 0);
+    // Daddy 12/30: while Gem sleeps, little stars bling along the lid of her shell, each in its own time
+    nite += ((S.mode === 'sleep' ? 1 : 0) - nite) * Math.min(1, dt * 0.9);
+    if (nite > 0.03) LIDSTAR.forEach(function (p) {
+      var v = Math.sin(t * p[4] * 2.1 + p[3]); if (v <= 0) return; v = v * v * nite; if (v < 0.03) return;
+      var sx = HX + HS * p[0], sy = HY + HS * (p[1] - 0.05) + bob, r = HS * 0.080 * p[2] * (0.45 + 0.65 * v), g4 = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 0.8); g4.addColorStop(0, 'rgba(255,184,70,' + 0.95 * v + ')'); g4.addColorStop(1, 'rgba(255,196,96,0)');
+      ctx.fillStyle = g4; ctx.fillRect(sx - r, sy - r, 2 * r, 2 * r); ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, 1.25 * v) + ')'; ctx.beginPath();
+      for (var q = 0; q < 8; q++) { var an = q * Math.PI / 4, rr = q % 2 ? r * 0.13 : r; ctx.lineTo(sx + Math.sin(an) * rr, sy - Math.cos(an) * rr); } ctx.closePath(); ctx.fill();
+    });
     for (var i = bub.length - 1; i >= 0; i--) {
       var b = bub[i]; b.t += dt; if (b.t > b.l || b.y < -20) { bub.splice(i, 1); continue; }
       if (!b.z) { b.vy += (-26 - b.r * 5 - b.vy) * Math.min(1, dt * 0.9); b.vx *= Math.pow(0.4, dt); }

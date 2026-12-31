@@ -372,7 +372,7 @@
     @keyframes gemFlicker { 0%, 100% { filter: brightness(1) saturate(1); } 30% { filter: brightness(1.25) saturate(1.1); } 55% { filter: brightness(.95); } 75% { filter: brightness(1.35) saturate(1.15); } }
     .gem-shine .gem3d { position: absolute; left: -6%; top: -6%; width: 112%; height: 112%; }
     .side-spin-box { display: block; position: relative; width: clamp(52px, 8vw, 92px); aspect-ratio: 1; transition: opacity .15s; }
-    .side-spin-box canvas { position: absolute; inset: -20%; width: 140%; height: 140%; }
+    .side-spin-box canvas { position: absolute; inset: -9.5%; width: 119%; height: 119%; }   /* Daddy 12/30: diamond 15% smaller, its place and name stay */
     .treasure.is-open .side-spin-box { opacity: 0; }
     @media (max-width: 560px) {
       h1 { font-size: 1.7rem; }
@@ -845,6 +845,9 @@ header { margin-top: 62px; border-bottom-color: transparent; }
   // Daddy 12/22 20:52-20:56: the little diamond turns round slowly on the spot (~12 s), logo colours, soft facet lines, sparkle
   (function(){
     const cv = document.getElementById('sideSpin'); if (!cv) return;
+    // Daddy 12/30: the logo diamond is as wide as the basket boat (thung chai), never wider
+    const asBasket = () => { const b = window.__basket; if (!b) return; const w = Math.max(44, Math.min(103, Math.round(b[2] * 1.41))); cv.style.inset = 'auto'; cv.style.width = cv.style.height = w + 'px'; cv.style.left = cv.style.top = 'calc(50% - ' + w / 2 + 'px)'; };
+    window.addEventListener('basket', asBasket); asBasket();
     const ctx = cv.getContext('2d'), FW = 300, FH = 215, gem = new Image();
     const STARS = [[.30, .17, .8], [.55, .09, .7], [.73, .23, 1.05], [.15, .40, .85], [.42, .37, 1.15], [.62, .45, .8], [.86, .41, .9], [.35, .63, .8], [.57, .70, 1], [.50, .87, .6]], SPH = STARS.map(() => [Math.random() * 6.28, 0.5 + Math.random() * 0.9]);
     gem.src = 'rewards/diamond_spin36.webp';   // Daddy 12/27: new clear diamond (Mermaid's design) - 36 frames = 1/8 turn
@@ -1309,7 +1312,7 @@ void main() {
     })();
   </script>
   <!-- Daddy 12/27: Gem v3 swims over the whole page and sleeps in her shell house -->
-  <script src="gem_v3.js?v=30"></script>
+  <script src="gem_v3.js?v=31"></script>
   <script src="gem_turtle.js?v=4" defer></script>
 </body>
 </html>
