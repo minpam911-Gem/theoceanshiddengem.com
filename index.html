@@ -185,6 +185,7 @@
       gap: clamp(24px, 10vw, 160px);
       max-width: 1100px; margin: 0 auto 18px; padding: 0 16px;
     }
+    [hidden] { display: none !important; }
     .treasure {
       background: none; border: 0; padding: 0; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -527,6 +528,9 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     <p class="motto-line"><span data-vi="<span class='ocean-motto'>Đến với Gem bằng nụ cười, ra về với cả ký ức ...</span> <span class='motto-end'><span class='note'>🎶</span><span class='m2'>của biển</span></span>"><span class='ocean-motto'>Come to Gem with a smile, go home with a memory ...</span> <span class='motto-end'><span class='note'>🎶</span><span class='m2'>of the Ocean</span></span></span><span class="motto-sea" aria-hidden="true"><span class="sea" id="mottoGem">🪼</span><span class="sea s">🐚</span><span class="sea w">🌊</span><i>...</i></span></p>
     <script>(function(){try{var c=document.createElement("canvas");c.width=c.height=24;var x=c.getContext("2d");x.font="18px sans-serif";x.fillText("\uD83E\uDEBC",0,19);var d=x.getImageData(0,0,24,24).data,ok=false;for(var i=0;i<d.length;i+=4){if(d[i+3]>60&&Math.abs(d[i]-d[i+2])>12){ok=true;break;}}if(!ok)document.getElementById("mottoGem").innerHTML='<img src="logo.png?v=vn2" alt="">';}catch(e){}})();</script>
     <p class="tap-hint" data-vi="Chạm vào báu vật để lấy mã QR">Tap a treasure to get its QR code</p>
+    <!-- Daddy 12/31 14:11: opening days - it shows itself from Jan 1 to Jan 7, 2027 (visitor's own calendar) -->
+    <p id="opening" hidden style="text-align:center;margin:0 0 18px"><a href="thanks/" style="display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;border-radius:26px;background:#ffd98a;color:#3a2107;font-weight:650;text-decoration:none;box-shadow:0 0 28px rgba(255,205,120,.35)" data-vi="☕ Khai trương: mời Gem cà phê">☕ Opening days: wake Gem up</a></p>
+    <script>(function(){var n=new Date(),a=new Date(2027,0,1),b=new Date(2027,0,8);var on=n>=a||location.hash==='#opening';if(on&&n<b)document.getElementById('opening').hidden=false;if(on)document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.from27').forEach(function(e){e.hidden=false;});});})();</script>
 
     <div class="container">
       <h1 class="brand-title"><span class="bt-ocean">THE OCEAN'S</span> <span class="bt-hidden">HIDDEN</span> <span class="bt-gem">GEM</span></h1>
@@ -566,7 +570,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
 
         <div class="card">
           <div>
-            <span class="tag" data-vi="Windows PC &bull; Mac sắp có">Windows PC &bull; Mac coming soon</span>
+            <span class="tag" data-vi="Windows PC &bull; Mac sắp có">Windows PC &bull; Mac coming soon</span><span class="tag from27" hidden data-vi="iPad &bull; Điện thoại: miễn phí">iPad &bull; Phone: free</span>
             <h3>OceanGemSilentWorld</h3>
             <p data-vi="Người bạn nhỏ trên màn hình máy tính, giúp bạn tập trung, dịu mắt và thư thái mỗi ngày, không làm phiền bằng thông báo.">
               A tranquil desktop companion designed for deep focus, gentle visual calm, and quiet daily reflection without intrusive notifications.
@@ -577,6 +581,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
           </div>
           <div class="card-links">
             <a href="https://github.com/minpam911-Gem/theoceanshiddengem.com/releases/latest/download/OceanGemSilentWorld_Windows.zip" data-vi="Tải về, dùng thử 30 ngày">Download for Windows, 30-day trial</a>
+            <a href="silentworld/" class="from27" hidden data-vi="Mở trên điện thoại, iPad: miễn phí">Open on phone or iPad, free</a>
             <a href="privacy.html" data-vi="Chính sách quyền riêng tư">Privacy Policy</a>
             <a href="#support" data-vi="Hỗ trợ">Support</a>
           </div>
