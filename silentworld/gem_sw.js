@@ -7,9 +7,7 @@ window.GEM_V3_TABLE=[0.807,0.733,0.643,0.547,0.443,0.338,0.245,0.173,0.104,0.04,
   if (window.__gemV3) return; window.__gemV3 = 1;
   var C = window.GEM_V3_TABLE, base = '../';
   var FW = 360, FH = 600, COLS = 8, N = C.length, FPS = 8, PIV = 0.22, NECK = 0.375, ROWS = 52;
-  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // devices with animations switched off: she starts asleep; one tap on the shell wakes her, and the device remembers that
-  try { if (localStorage.getItem('gemv3_sw') === 'swim') still = false; } catch (e) { }
+  var still = false;   // whoever opens this page came to see her swim (slow and gentle), so she is awake on every device; a tap on the shell sends her to bed
   var css = document.createElement('style');
   css.textContent = '.gv3{position:fixed;pointer-events:none;user-select:none;-webkit-user-select:none}' +
     '.gv3-house{left:0;top:0;z-index:41}' +
