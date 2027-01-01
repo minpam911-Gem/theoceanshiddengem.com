@@ -487,8 +487,8 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     @keyframes rally4{0%{opacity:0}4%,25%{opacity:1}29%,100%{opacity:0}}
     @media (prefers-reduced-motion:reduce){.rally4 img{animation:none}}
     @keyframes rally3{0%{opacity:0}5%,33%{opacity:1}38%,100%{opacity:0}}
-    .t-diamond{position:relative}.t-diamond .hint{visibility:hidden}.deskpet-tag{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);padding:2px 11px;border-radius:12px;background:#ffd98a;color:#3a2107;font-weight:750;font-size:14px;line-height:1.5;letter-spacing:.02em;white-space:nowrap}
-    @media (max-width:640px){.deskpet-tag{bottom:auto;top:calc(100% + 2px);left:auto;right:-14px;transform:none;font-size:10.5px;padding:2px 8px}}@media (min-width:641px){.tag.from27::before{content:"\00a0\2022\00a0"}}
+    .t-diamond,.t-scroll{position:relative}.t-diamond .hint,.t-scroll .hint{visibility:hidden}.deskpet-tag{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);padding:2px 11px;border-radius:12px;background:#ffd98a;color:#3a2107;font-weight:700;font-size:13px;line-height:1.5;letter-spacing:.02em;white-space:nowrap;box-sizing:border-box;min-width:150px;text-align:center}   /* Daddy 1/1/2027: both names the same size */
+    @media (max-width:640px){.deskpet-tag{bottom:auto;top:calc(100% + 2px);left:auto;right:-14px;transform:none;font-size:10.5px;padding:2px 8px;min-width:120px}.t-scroll .deskpet-tag{right:auto;left:-14px}}@media (min-width:641px){.tag.from27::before{content:"\00a0\2022\00a0"}}
     .deskpet{margin:0 0 14px}.deskpet-h.deskpet-h{font-size:clamp(26px,3.2vw,33px);margin-bottom:4px;line-height:1.15;font-weight:800;letter-spacing:-.01em;color:#ffd98a}.deskpet span{display:block;margin-top:3px;color:#dff6fb;font-size:15px}
     @media (prefers-reduced-motion:reduce){.rally3 img{animation:none}}
   </style>
@@ -533,6 +533,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       <button class="treasure t-side t-scroll" type="button" data-big="scroll_open.png?v=qr9" data-alt="OceanGemMath QR code" aria-label="Show the OceanGemMath QR code">
         <span class="scroll-wrap"><img src="scroll_closed.png" alt="" /><canvas class="bow-spark" aria-hidden="true"></canvas></span>
         <span class="hint" data-vi="OceanGemMath">OceanGemMath</span>
+        <span class="deskpet-tag" aria-hidden="true">OceanGemMath</span>
       </button>
       <button class="treasure t-logo" type="button" data-big="center_qr.png?v=qr5" data-alt="OceanGemHomePage QR code to open theoceanshiddengem.com on your phone" aria-label="Show the OceanGemHomePage QR code">
         <span class="logo-wrap"><img src="logo.png?v=vn3" alt="The Ocean's Hidden Gem logo: glowing jellyfish over the map of Vietnam" /><canvas class="logo-spark" aria-hidden="true"></canvas></span>
@@ -571,7 +572,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
         <div class="card">
           <div>
             <span class="tag">Web app &bull; iPhone, iPad, Android, PC &amp; Mac</span>
-            <h3>OceanGemMath</h3>
+            <h3 class="deskpet-h">OceanGemMath</h3>
             <figure class="rally" style="margin:4px 0 14px"><img src="gem_sleep_bed.webp" alt="Gem asleep in a little sea bed, dreaming of Vietnamese egg coffee" loading="lazy" width="1200" height="633" /><figcaption><span data-vi="Suỵt&hellip; Gem đang ngủ, mơ ly cà phê trứng 💤">Shh&hellip; Gem is napping, dreaming of egg coffee 💤</span><br><a href="#deskpet" style="color:#ffe9b8" data-vi="Ba mẹ ơi: cà phê của Gem ở OceanGemDeskPet ☕">Grown-ups: Gem&rsquo;s coffee is at OceanGemDeskPet ☕</a></figcaption></figure>
             <p data-vi="Ứng dụng học toán yên bình, không quảng cáo dành cho các bé. Bài học toán cốt lõi miễn phí mãi mãi; có thêm gói tùy chọn $19.99/năm, không tự gia hạn, để mở khóa các rạn san hô dưới biển sâu.">
               A peaceful, ad-free math learning experience for children. Core learning lessons are 100% free forever, with an optional $19.99/year non-renewing pass to unlock deep-sea coral reef habitats.
