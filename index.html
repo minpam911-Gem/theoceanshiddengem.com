@@ -642,7 +642,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     <section id="rally">
       <h2>OceanRally 📢</h2>
       <p class="lessons-sub" data-vi="Cả đại dương cùng gọi Gem dậy, bằng 4 thứ tiếng.">The whole ocean calls Gem to wake up, in four languages.</p>
-      <figure class="rally"><div class="rally4"><img src="parade_en.webp" alt="Ocean Rally in English: crab, turtle, octopus, starfish, seahorse and lobster bring coffee and signs for sleeping Gem. Seahorse sign: New York" loading="lazy" width="1212" height="888" /><img src="parade_vi.webp" alt="Ocean Rally tiếng Việt: Đánh thức Gem, Để Gem bơi, Cà phê cho Gem. Bảng cá ngựa: Los Angeles" loading="lazy" width="1212" height="888" /><img src="parade_es.webp" alt="Ocean Rally en español: Despierta a Gem, Deja que Gem nade, Café para Gem. Caballito de mar: Chicago" loading="lazy" width="1212" height="888" /><img src="parade_fr.webp" alt="Ocean Rally en français : Réveillez Gem, Laissez Gem nager, Du café pour Gem. Hippocampe : Detroit" loading="lazy" width="1212" height="888" /></div><figcaption style="font-size:14px;line-height:1.7">Wake Gem Up! &bull; Đánh thức Gem! &bull; ¡Despierta a Gem! &bull; Réveillez Gem !<br>📍 New York &bull; Los Angeles &bull; Chicago &bull; Detroit</figcaption></figure>
+      <figure class="rally"><div class="rally4"><img src="parade_en.webp?v=2" alt="Ocean Rally in English: crab, turtle, octopus, starfish, seahorse and lobster bring coffee and signs for sleeping Gem. Seahorse sign: New York" loading="lazy" width="1212" height="888" /><img src="parade_vi.webp?v=2" alt="Ocean Rally tiếng Việt: Đánh thức Gem, Để Gem bơi, Cà phê cho Gem. Bảng cá ngựa: Los Angeles" loading="lazy" width="1212" height="888" /><img src="parade_es.webp?v=2" alt="Ocean Rally en español: Despierta a Gem, Deja que Gem nade, Café para Gem. Caballito de mar: Chicago" loading="lazy" width="1212" height="888" /><img src="parade_fr.webp?v=2" alt="Ocean Rally en français : Réveillez Gem, Laissez Gem nager, Du café pour Gem. Hippocampe : Detroit" loading="lazy" width="1212" height="888" /></div><figcaption style="font-size:14px;line-height:1.7">Wake Gem Up! &bull; Đánh thức Gem! &bull; ¡Despierta a Gem! &bull; Réveillez Gem !<br>📍 New York &bull; Los Angeles &bull; Chicago &bull; Detroit</figcaption></figure>
     </section>
 
     <section id="try">
@@ -788,7 +788,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       big.addEventListener('error', function () { if (rally && current) qr(current); });      // picture missing: straight to the QR
       function open(btn) {
         var r = (btn.querySelector('img') || btn.querySelector('canvas')).getBoundingClientRect();
-        if (Math.random() < .5) { rally = true; reveal.classList.add('is-rally'); big.src = 'parade_' + draw() + '.webp'; big.alt = 'Ocean Rally: sea friends bring Vietnamese coffee to wake Gem up'; say(true); }
+        if (Math.random() < .5) { rally = true; reveal.classList.add('is-rally'); big.src = 'parade_' + draw() + '.webp?v=2'; big.alt = 'Ocean Rally: sea friends bring Vietnamese coffee to wake Gem up'; say(true); }
         else qr(btn);
         // start the growth from the clicked treasure's centre
         var dx = (r.left + r.width / 2) - window.innerWidth / 2, dy = (r.top + r.height / 2) - window.innerHeight / 2;
