@@ -26,37 +26,41 @@
     var dx = S.tx - S.x, dy = S.ty - S.y, q = Math.max(0, Math.min(1, ((ax - S.x) * dx + (ay - S.y) * dy) / (dx * dx + dy * dy || 1))), nx = S.x + dx * q, ny = S.y + dy * q;
     return { d: Math.hypot((ax - nx) * 0.8, ay - ny), y: ny, r: S.L * (0.30 - 0.12 * q) };
   }
-  var beat = 3.6, slow = 1, dodge = 0, lull = 0, rate = 1, left = 2, vv = 0;
+  var beat = 3.6, slow = 1, dodge = 0, lull = 0, rate = 1, left = 2, vv = 0, way = 1, dash = rnd(18, 35), dart = -1, fr = 23;
   function step(dt) {
     // Daddy 12/28: only the flippers move her. Daddy 12/31: soft flippers - wings that press the water down and rise again, no reaching forward and back; the push comes on the way down
     var S = sea(), want = 1, go = 0, give = 0, hard = 0; look -= dt; tl -= dt;
     if (S && S.mode !== 'sleep') {
       var a = near(x + side * L * 0.75, y + Math.sin(p) * L * 0.6, S), b = near(x, y, S), m = a.d - a.r - L * 0.40, m2 = b.d - b.r - L * 0.66, c = Math.min(m, m2), n = m < m2 ? a : b;
-      if (c < L * 1.1) { give = Math.min(1, 1.15 - c / (L * 1.1)); want = Math.max(0.2, c / (L * 1.1)); if (look <= 0) { dodge = y >= n.y ? 1 : -1; if (dodge > 0 && y > low() - L * 0.25) dodge = -1; if (dodge < 0 && y < top() + L * 0.25) dodge = 1; look = 5; } go = dodge; }
-      if (m2 < 0) { var u = y >= b.y ? 1 : -1; go = u; hard = Math.min(0.55, -m2 / L * 1.6); }   // the water between two bodies pushes softly
+      if (c < L * 1.7) { give = Math.min(1, 1.15 - c / (L * 1.7)); want = Math.max(0.45, c / (L * 1.7)); if (look <= 0) { dodge = y >= n.y ? 1 : -1; if (dodge > 0 && y > low() - L * 0.25) dodge = -1; if (dodge < 0 && y < top() + L * 0.25) dodge = 1; look = 5; } go = dodge; }
+      if (m2 < 0) { go = y >= b.y ? 1 : -1; hard = 1; }
     }
-    vv += (go * Math.max(give * 0.26, hard) * L - vv) * Math.min(1, dt * (hard ? 2.2 : 1.1)); y += vv * dt;   // she makes room lying flat: floats a little up or sinks a little down
+    vv += (go * (hard ? 0.030 : 0.012) * L - vv) * Math.min(1, dt * 0.8); y += vv * dt;   // Daddy 1/1/2027 6:04: no more lift going up and down - she points her nose and swims there on her own flippers; the water only helps a breath
     slow += (want - slow) * Math.min(1, dt * 0.9);
     // Daddy 12/31 15:02: nobody can paddle for ever - two or three beats, then the legs lie back and she glides on her way for a few seconds
     if (lull > 0) lull -= dt; rate += ((lull > 0 ? 0.05 : 1) - rate) * Math.min(1, dt * 2.4);
     var was = ph; ph += dt / beat * (0.55 + 0.45 * slow) * rate; if (was < 0.78 && ph >= 0.78) { if (--left <= 0) { left = 2 + (Math.random() < 0.5 ? 1 : 0); lull = rnd(2.4, 4.2); } else lull = rnd(0.2, 0.5); }
-    if (ph >= 1) { ph -= 1; beat = rnd(3.6, 4.6); }
+    if (ph >= 1) { ph -= 1; beat = rnd(3.4, 4.2); way = -way; if (way < 0 && dash <= 0 && lull <= 0 && dart < 0 && !go && x > L && x < W - L) { dart = 0; } }
+    // Daddy 1/1/2027 6:15: her front flippers beat high up and down, never dragged back; only when she darts ahead do they close flat behind her
+    dash -= dt; if (dart >= 0) { ph = 0; dart += dt / 5.2; var q = dart < 0.22 ? dart / 0.22 : dart < 0.55 ? 0 : (dart - 0.55) / 0.45; q = q * q * (3 - 2 * q); fr = (73 + (dart < 0.22 ? 23 * q : 23 + 22.9 * Math.min(1, q))) % 96; if (dart < 0.30) v += Math.sin(dart / 0.30 * Math.PI) * 0.17 * L * dt; if (dart >= 1) { dart = -1; way = 1; dash = rnd(45, 80); fr = 23; } }
+    else fr = 48 - way * 25 * Math.cos(Math.PI * ph);
     var push = ph > 0.06 && ph < 0.52 ? Math.sin((ph - 0.06) / 0.46 * Math.PI) : 0;
-    v += (push * rate * 0.31 * (0.25 + 0.75 * slow) + 0.003) * L * dt; v *= Math.exp(-dt / (1.3 + 1.5 * (1 - rate)));   // legs lying back: less drag, a longer glide
+    v += (push * rate * 0.088 * (0.35 + 0.65 * slow) + 0.0040) * L * dt; v *= Math.exp(-dt / (3.8 + 3.2 * (1 - rate)));   // Daddy 1/1/2027 6:13: calm and even - every stroke adds a little, the water carries her on, no stop and go
+      // legs lying back: less drag, a longer glide
     if (tl <= 0 || Math.abs(ty - y) < L * 0.12) aim();
     // Daddy 12/28 21:10: she swims up and down with her back always up - no circles, no spinning, no rolling over
-    var t = top(), goal = Math.max(t, Math.min(low(), go ? y + go * L * 1.4 : ty)), lim = go ? 0.24 : 0.13, tilt = Math.max(-lim, Math.min(lim, (goal - y) / (L * 5)));   // Daddy 12/31 15:09: her body lies still like a boat on calm water - no rocking of head and tail, she rises and sinks on a long flat line
-    w += ((tilt - p) * (go ? 0.30 : 0.16) - w) * Math.min(1, dt * 1.3); p += w * dt;
+    var t = top(), goal = Math.max(t, Math.min(low(), go ? y + go * L * 1.4 : ty)), lim = go ? 0.40 : 0.15, tilt = Math.max(-lim, Math.min(lim, (goal - y) / (L * (go ? 3.2 : 5))));   // Daddy 12/31 15:09: her body lies still like a boat on calm water - no rocking of head and tail, she rises and sinks on a long flat line
+    w += ((tilt - p) * (go ? 0.42 : 0.16) - w) * Math.min(1, dt * 1.3); p += w * dt;
     x += side * Math.cos(p) * v * dt; y += Math.sin(p) * v * dt;
-    if (y < t - L * 0.2) y += (t - L * 0.2 - y) * Math.min(1, dt);
-    if (y > low()) y += (low() - y) * Math.min(1, dt * 0.5);
+    if (y < t - L * 0.2) y += Math.min(L * 0.05, t - L * 0.2 - y) * Math.min(1, dt);
+    if (y > low()) y += Math.max(-L * 0.05, low() - y) * Math.min(1, dt);
     // out of the picture on one side, a short rest, then she comes back the other way at another depth - when Gem is not waiting right there
     if (side > 0 ? x > W + L * 0.66 : x < -L * 0.66) { rest += dt; if (rest > 3 && !(S && Math.abs(S.x - x) < L * 2.2)) { rest = 0; side = -side; p = 0; w = 0; aim(); y = ty; aim(); } }
     window.TURTLE_SEA = { x: x, y: y, vx: side * Math.cos(p) * v, vy: Math.sin(p) * v, L: L, on: x > -L * 0.7 && x < W + L * 0.7 };
   }
   function cell(i, a) { i = (i + N) % N; var k = L / BW; g.globalAlpha = a; g.drawImage(img, (i % COLS) * FW, Math.floor(i / COLS) * FH, FW, FH, -CX * k, -CY * k, FW * k, FH * k); }
   function draw() {
-    var i = Math.floor(ph * N);
+    var i = Math.floor(fr);
     g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, B, B); g.translate(B / 2, B / 2); g.scale(-side, 1); g.rotate(-p);
     cell(i, 1);   // 96 pictures a beat: no blending, so a quick flipper leaves no shadow
     cv.style.transform = 'translate3d(' + (x - B / 2).toFixed(2) + 'px,' + (y - B / 2).toFixed(2) + 'px,0)';

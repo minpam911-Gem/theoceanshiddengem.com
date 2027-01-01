@@ -61,7 +61,7 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
     bob = HS * 0.045 * Math.sin(t * 1.25) + HS * 0.012 * Math.sin(t * 2.1 + 1);
     var m = 'translate3d(' + (HS * 0.012 * Math.sin(t * 0.8)).toFixed(2) + 'px,' + (bob - HS * 0.05).toFixed(2) + 'px,0) rotate(' + (1.6 * Math.sin(t * 0.95 + 0.6)).toFixed(2) + 'deg)';
     back.style.transform = front.style.transform = m;
-    var dl = Math.min(0.1, Math.max(0, t - lt)), near = S.mode === 'sleep' || (S.mode === 'home' && Math.hypot(home.x - S.x, home.y - S.y) < L * 2.6) || (S.mode === 'swim' && t - (S.wk || -99) < 7 && Math.hypot(home.x - S.x, home.y - S.y) < L * 1.2); lt = t;
+    var dl = Math.min(0.1, Math.max(0, t - lt)), near = S.mode === 'sleep' || (S.mode === 'home' && Math.hypot(home.x - S.x, home.y - S.y) < L * 2.6) || (S.mode === 'swim' && t - (S.wk || -99) < 20 && Math.hypot(home.x - S.x, home.y - S.y) < L * 1.75); lt = t;
     lk += ((near ? 1 : LID) - lk) * Math.min(1, dl * (near ? 1.3 : 0.7)); var op_ = Math.max(0, Math.min(1, (lk - 0.30) / 0.30)); op_ = op_ * op_ * (3 - 2 * op_); lid.style.transform = 'scaleY(' + (0.52 + 0.48 * lk).toFixed(4) + ')'; lid.style.opacity = op_.toFixed(3); shut.style.opacity = Math.min(1, (1 - op_) * 1.25).toFixed(3); shut.style.transform = 'translateY(' + (-7 * lk).toFixed(2) + '%) scaleY(' + (1 - 0.10 * lk).toFixed(4) + ')';
     TOYS.forEach(function (o) { if (o.g) { var gw = 0.5 + 0.5 * Math.sin(t * 0.9); o.g.style.opacity = (0.06 + 0.20 * gw * gw).toFixed(3); o.im.style.filter = 'brightness(' + (0.92 + 0.22 * gw).toFixed(3) + ')'; }   // the mushroom breathes light, slowly
       if (t > o.next) { o.next = t + (R() < 0.45 ? rnd(0.15, 0.35) : rnd(1.2, 3)); burst(o, 1); } });
@@ -179,11 +179,12 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
         var G = S.hp || (S.hp = { t0: t, sink: 0, vx: 0, vy: 0, w: 0.2 }), wx = home.x - L * 0.08, wy = Math.max(L * 0.22, home.y - L * 0.72), ex = wx - S.x, ey = wy - S.y, dw = Math.hypot(ex, ey);
         var nr = G.sink ? 1 : Math.max(0, Math.min(1, 0.55 * (1 - (dw - L * 0.5) / (L * 0.7)))), wa = Math.atan2(ex, -ey), up = -0.32;
         var o1 = Math.atan2(Math.sin(wa - S.a), Math.cos(wa - S.a)) * (1 - nr) + Math.atan2(Math.sin(up - S.a), Math.cos(up - S.a)) * nr;
-        S.av += (Math.max(-0.48, Math.min(0.48, o1 * 0.7)) - S.av) * Math.min(1, dt * 1.3); S.a += S.av * dt;
-        S.pw = (S.pw || 0) + L * 0.62 * dc * (1 - 0.8 * nr); var give2 = S.pw * (1 - Math.exp(-dt / 0.55)); S.pw -= give2; S.v += give2; S.v *= Math.pow(0.982, dt * 60); go = S.v2 = S.v;
+        var late = Math.max(0, Math.min(1, (t - G.t0 - 22) / 14)), tm = Math.min(0.42 + 0.22 * late, 0.14 + 0.2 * late + S.v / (0.62 * L)); S.av += (Math.max(-tm, Math.min(tm, o1 * 0.6)) - S.av) * Math.min(1, dt * 1.3); S.a += S.av * dt;
+        S.pw = (S.pw || 0) + L * 0.36 * dc * (1 - 0.62 * nr); var give2 = S.pw * (1 - Math.exp(-dt / 0.9)); S.pw -= give2; S.v += give2 + 0.030 * L * dt * (1 - nr); S.v *= Math.pow(0.989 - 0.006 * nr, dt * 60);   // Daddy 1/1/2027 6:05: the same strokes that carry her through the sea carry her home
+        go = S.v2 = S.v;
         var mvx = Math.sin(S.a) * S.v, mvy = -Math.cos(S.a) * S.v;
-        if (!G.sink) { S.x += mvx * dt; S.y += mvy * dt; var past = dw < L * 1.5 && dw > (G.dw || 1e9) + 0.05; G.dw = dw; S.x = Math.max(L * 0.2, Math.min(W - L * 0.2, S.x)); if (dw < L * 0.62 || past || t - G.t0 > 26) { G.sink = t; G.vx = mvx; G.vy = mvy; S.v = 0; } }
-        else { G.w = Math.min(0.35 + 0.85 * S.tuck, G.w + dt * 0.7); G.vx += ((home.x - S.x) * G.w * G.w - 2 * G.w * G.vx) * dt; G.vy += ((home.y - S.y) * G.w * G.w - 2 * G.w * G.vy) * dt; S.x += G.vx * dt; S.y += G.vy * dt; if (hd < 9 && Math.hypot(G.vx, G.vy) < 16) { S.av = 0; sleep(t); } }
+        if (!G.sink) { S.x += mvx * dt; S.y += mvy * dt; var past = dw < L * (0.62 + 0.5 * late) && dw > (G.dw || 1e9) + 0.05; G.dw = dw; S.x = Math.max(L * 0.2, Math.min(W - L * 0.2, S.x)); if (dw < L * (0.46 + 0.5 * late) || past) { G.sink = t; G.vx = mvx; G.vy = mvy; S.v = 0; } }
+        else { G.w = Math.min(0.30 + 0.45 * S.tuck, G.w + dt * 0.3); G.vx += ((home.x - S.x) * G.w * G.w - 2 * G.w * G.vx) * dt; G.vy += ((home.y - S.y) * G.w * G.w - 2 * G.w * G.vy) * dt; S.x += G.vx * dt; S.y += G.vy * dt; if (hd < 9 && Math.hypot(G.vx, G.vy) < 16) { S.av = 0; sleep(t); } }
       } else {
       var want = Math.atan2(dx, -dy);
       want += 0.42 * Math.sin(t * 0.37) + 0.2 * Math.sin(t * 0.21 + 1.3);  // long soft curves
