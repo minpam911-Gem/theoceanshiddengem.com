@@ -488,7 +488,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       <a href="#products" data-vi="OceanGemMath">OceanGemMath</a>
       <a href="#products" data-vi="OceanGemSilentWorld">OceanGemSilentWorld</a>
       <a href="#try" data-vi="Làm thử OceanGemMath">Try OceanGemMath</a>
-      <a href="basket-game.html" data-vi="🛶 Chơi game: Thúng Chai Hứng Sò">🛶 Play: Basket Boat Catch</a>
+      <a href="games/" data-vi="🎮 Game toán đại dương">🎮 Ocean math games</a>
       <a href="#lessons" data-vi="Bài học toán mini">Ocean Math Mini Lessons</a>
       <a href="#tables" data-vi="Bảng tính đại dương">Ocean Math Tables</a>
       <a href="#support" data-vi="Hỗ trợ">Support</a>
@@ -549,7 +549,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
   <main class="container">
     <section id="products">
       <h2 data-vi="Ứng dụng &amp;amp; Dự án">Our Applications &amp; Projects</h2>
-      <div class="grid">
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
         <div class="card">
           <div>
             <span class="tag">Web app &bull; iPhone, iPad, Android, PC &amp; Mac</span>
@@ -589,6 +589,20 @@ header { margin-top: 62px; border-bottom-color: transparent; }
 
         <div class="card">
           <div>
+            <span class="tag" data-vi="Sắp ra mắt &amp;bull; Windows PC">Coming Soon &bull; Windows PC</span>
+            <h3>Love Gem Collection</h3>
+            <div aria-hidden="true" style="margin:4px 0 14px;padding:8px 6px;border-radius:14px;background:radial-gradient(ellipse at 50% 105%,rgba(236,214,170,.35),transparent 60%),linear-gradient(#0d5a72,#052634)"><img src="love_gem.webp" alt="" loading="lazy" width="1200" height="480" style="display:block;width:100%;height:auto" /></div>
+            <p data-vi="Gem đang chọn áo mới! 💙💛 Bộ sưu tập Gem nhiều màu, nhiều dáng để bạn chọn bé mình thương nhất. Các bé đang tập bơi, bơi đẹp rồi mới ra mắt.">
+              Gem is trying on new looks! 💙💛 A collection of Gems in many colors and shapes, so you can pick the one you love most. They are still in swim class and will debut once they swim beautifully.
+            </p>
+          </div>
+          <div class="card-links">
+            <a href="#support" data-vi="Giữ liên lạc">Stay Connected</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
             <span class="tag" data-vi="Sắp ra mắt &amp;bull; Hệ sinh thái OceanFlow">Coming Soon &bull; OceanFlow Ecosystem</span>
             <h3>TMT Coffee Corner</h3>
             <p data-vi="Góc cộng đồng và phong cách sống ấm cúng của OceanFlow &mdash; mang sự ấm áp, giản dị và tinh tế vào từng khoảnh khắc mỗi ngày.">
@@ -605,7 +619,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     <section id="try">
       <h2 data-vi="Làm Thử OceanGemMath">Try OceanGemMath</h2>
       <p class="lessons-sub" data-vi="Mỗi ngày bé được làm thử 10 bài miễn phí ngay tại đây.">Little learners can try 10 free problems here every day.</p>
-      <div class="lessons-cta" style="margin:0 0 22px"><a class="main" href="basket-game.html" data-vi="🛶 Chơi game: Thúng Chai Hứng Sò (Toán + − ×)">🛶 Play: Basket Boat Catch (Math + &minus; &times;)</a></div>
+      <div class="lessons-cta" style="margin:0 0 22px"><a class="main" href="games/" data-vi="🎮 Chơi game Nổ bong bóng, miễn phí">🎮 Play Bubble Pop, free</a></div>
       <div class="try-card" id="tryCard">
         <div class="try-modes" role="group" aria-label="Level">
           <button type="button" data-m="easy" aria-pressed="true" data-vi="Toán 1">Math 1</button>
@@ -1332,7 +1346,8 @@ void main() {
     })();
   </script>
   <!-- Daddy 12/27: Gem v3 swims over the whole page and sleeps in her shell house -->
-  <script src="gem_v3.js?v=32"></script>
-  <script src="gem_turtle.js?v=4" defer></script>
+  <script src="gem_v3.js?v=33"></script>
+  <script src="gem_turtle.js?v=5" defer></script>
+  <script src="gem_coast.js?v=1" defer></script>
 </body>
 </html>

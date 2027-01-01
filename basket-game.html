@@ -41,6 +41,7 @@ button:focus-visible{outline:4px solid #ffb347;outline-offset:2px}
 <div class="panel" id="panel"><div class="card">
 <h1 id="h"></h1><p id="p"></p><div class="ops" id="ops"></div><div class="tb" id="tb"></div><button class="go" id="go"></button>
 </div></div>
+<script src="games/voice.js?v=2"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},c=$('c'),g=c.getContext('2d'),W,H,K,sea,bw;
@@ -56,8 +57,10 @@ function place(){shells.forEach(function(s){s.x=W*(s.i+.5)/4})}
 function next(){var k;do{a=tbl||2+ri(9);b=1+ri(10);if(op!=='×'){a=tbl||1+ri(10);b=1+ri(9);if(op==='−'){k=b;b=a;a+=k}}k=a+op+b}while(k===lastKey);lastKey=k;ans=op==='+'?a+b:op==='−'?a-b:a*b;
   var set=[ans],pool=(op==='×'?[ans+a,ans-a,ans+b,ans-b,ans+1,ans-1,ans+2,ans+10,ans-2]:[ans+1,ans-1,ans+2,ans-2,ans+3,ans-3,ans+10]).filter(function(v,i,l){return v>0&&v!==ans&&l.indexOf(v)===i});
   while(set.length<4){var v=pool.splice(ri(pool.length),1)[0];if(v===undefined)v=ans+set.length+10;if(set.indexOf(v)<0)set.push(v)}
-  set.sort(function(){return Math.random()-.5});$('q').textContent=a+' '+op+' '+b+' = ?';$('q').hidden=false;hint('');drop(set)}
+  set.sort(function(){return Math.random()-.5});$('q').textContent=a+' '+op+' '+b+' = ?';$('q').hidden=false;hint('');drop(set);say([''+a,OPS[op],''+b,'q'],1)}
 function drop(set){var o=[0,1,2,3].sort(function(){return Math.random()-.5});shells=set.map(function(v,i){return{i:i,v:v,x:0,y:-r()*1.2-o[i]*H*.13,ph:Math.random()*6,off:false,fade:1}});place()}
+var OV=window.OceanVoice||{say:function(){},load:function(){},stop:function(){}},OPS={'+':'plus','−':'minus','×':'times'},first=0;
+function say(k,ask){if(mute||!pass)return;OV.lang=L;if(ask&&!first){first=1;k=['boat'].concat(k)}OV.say(k)}
 function hint(t){$('hint').textContent=t;$('hint').classList.toggle('on',!!t)}
 function pearls(){var h='';for(var i=0;i<10;i++)h+='<i class="'+(i<score?'on':'')+'"></i>';$('pearls').innerHTML=h}
 function tone(fs,v){if(mute)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();fs.forEach(function(f,i){var o=ac.createOscillator(),n=ac.createGain(),t=ac.currentTime+i*.1;o.type='sine';o.frequency.value=f;n.gain.setValueAtTime(0,t);n.gain.linearRampToValueAtTime(v,t+.02);n.gain.exponentialRampToValueAtTime(.0008,t+.45);o.connect(n);n.connect(ac.destination);o.start(t);o.stop(t+.5)})}catch(e){}}
@@ -67,8 +70,8 @@ function audio(){ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume
 // Daddy 12/27: the cheers belong to the paid plan; the free game has only the soft chime. ?han = Josephine's own copy.
 var pass=/[?&]han\b/.test(location.search);
 function voice(k){if(mute||!pass)return;try{audio();if(!vb[k]||vb[k]===1)return;if(vs)try{vs.stop()}catch(e){}vs=ac.createBufferSource();vs.buffer=vb[k];var n=ac.createGain();n.gain.value=.9;vs.connect(n);n.connect(ac.destination);vs.start()}catch(e){}}
-function good(s){score++;pearls();$('q').textContent=a+' '+op+' '+b+' = '+ans;hint(T[L].ok[ri(4)]);tone([523,659,784],pass?.05:.12);voice(Math.random()<.5?'yeah':'job');for(var i=0;i<16;i++)sparks.push({x:s.x,y:s.y,vx:(Math.random()-.5)*260,vy:-60-Math.random()*230,l:1});shells=[];wait=1.5}
-function bad(s){miss++;shake=.45;s.off=true;s.vx=(s.x<x?-1:1)*150;s.vy=-210;if(pass)voice('oops');else tone([262,220],.08);
+function good(s){score++;pearls();$('q').textContent=a+' '+op+' '+b+' = '+ans;hint(T[L].ok[ri(4)]);tone([523,659,784],pass?.05:.12);if(pass)voice(Math.random()<.5?'yeah':'job');else say(['ok'+ri(4)]);for(var i=0;i<16;i++)sparks.push({x:s.x,y:s.y,vx:(Math.random()-.5)*260,vy:-60-Math.random()*230,l:1});shells=[];wait=1.5}
+function bad(s){miss++;shake=.45;s.off=true;s.vx=(s.x<x?-1:1)*150;s.vy=-210;if(pass)voice('oops');else{tone([262,220],.06);say(['no'+ri(2)])}
   hint(help())}
 // a little help after a wrong shell: 6 + ? = 14 for minus, make a ten for plus, repeated adding for times
 function help(){var t=[],n=Math.min(a,b),m=Math.max(a,b),i;if(op==='−')return b+' + ? = '+a;
@@ -103,13 +106,14 @@ function frame(n){requestAnimationFrame(frame);var t=n/1000,dt=Math.min(.05,last
     if(shells.length&&!alive&&wait<=0)drop(shells.map(function(s){return s.v}))}
   shells.forEach(scallop);boat(t);wave(sea+H*.12,6,1.2,4,'rgba(22,126,152,.86)',t);wave(sea+H*.185,6,.9,1,'rgba(12,90,118,.92)',t);
   sparks=sparks.filter(function(p){p.l-=dt*1.1;p.vy+=dt*420;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0)return false;g.globalAlpha=p.l;g.fillStyle='#fff7dc';g.beginPath();g.arc(p.x,p.y,4.5,0,7);g.fill();g.globalAlpha=1;return true})}
-function text(w){var o=T[L];document.documentElement.lang=L;document.title=o.h;$('h').textContent=w?o.win:o.h;$('p').textContent=w?o.wp(miss):o.p;$('go').textContent=w?o.again:o.go;$('lang').textContent=L==='vi'?'EN':'VI';
+var GAMES=document.querySelector('script[src*="voice.js"]').getAttribute('src').replace(/voice\.js.*/,'')||'./';
+function text(w){var o=T[L];if(!pass)o=Object.assign({},o,L==='vi'?{h:'☕ Wake Gem Up',p:'Gem đang ngủ 😴 Ba mẹ mời Gem một ly cà phê ☕ là mở game này nha! Game Nổ bong bóng thì chơi miễn phí.',go:'Chơi game miễn phí'}:{h:'☕ Wake Gem Up',p:'Gem is asleep 😴 A cup of coffee ☕ from your grown-up opens this game! Bubble Pop is free to play.',go:'Play the free game'});$('ops').hidden=$('tb').hidden=!pass;$('ops').style.display=$('tb').style.display=pass?'':'none';document.documentElement.lang=L;document.title=o.h;$('h').textContent=w?o.win:o.h;$('p').textContent=w?o.wp(miss):o.p;$('go').textContent=w?o.again:o.go;$('lang').textContent=L==='vi'?'EN':'VI';
   $('home').textContent=op;$('ops').innerHTML='';['+','−','×'].forEach(function(k){var e=document.createElement('button');e.textContent=o.op[k];e.setAttribute('aria-pressed',k===op);e.onclick=function(){op=k;if(op==='×'&&tbl===1)tbl=0;try{localStorage.setItem('ohg_game_op',k)}catch(x){}text(won)};$('ops').appendChild(e)});
   $('tb').innerHTML='';(op==='×'?[2,3,4,5,6,7,8,9,10,0]:[1,2,3,4,5,6,7,8,9,10,0]).forEach(function(k){var e=document.createElement('button');e.textContent=k?op+' '+k:o.mix;if(!k&&op!=='×')e.className='all';e.setAttribute('aria-pressed',k===tbl);e.onclick=function(){tbl=k;text(won)};$('tb').appendChild(e)})}
-function finish(){play=false;won=true;shells=[];$('q').hidden=true;hint('');text(true);$('panel').hidden=false;tone([523,659,784,1047],pass?.07:.12);voice('yeah')}
-$('go').onclick=function(){try{audio()}catch(e){}score=0;miss=0;won=false;play=true;wait=0;pearls();$('panel').hidden=true;tone([392,523],.08);next()};
+function finish(){play=false;won=true;shells=[];$('q').hidden=true;hint('');text(true);$('panel').hidden=false;tone([523,659,784,1047],pass?.07:.12);if(pass)voice('yeah');else say(['win'])}
+$('go').onclick=function(){if(!pass){location.href=GAMES;return}try{audio()}catch(e){}score=0;miss=0;won=false;play=true;wait=0;pearls();$('panel').hidden=true;tone([392,523],.08);next()};
 $('home').onclick=function(){play=false;won=false;shells=[];$('q').hidden=true;hint('');text(false);$('panel').hidden=false};
-$('lang').onclick=function(){L=L==='vi'?'en':'vi';text(won)};$('snd').onclick=function(){mute=!mute;this.textContent=mute?'🔇':'🔊';if(mute&&vs)try{vs.stop()}catch(e){}};
+$('lang').onclick=function(){L=L==='vi'?'en':'vi';text(won)};$('snd').onclick=function(){mute=!mute;this.textContent=mute?'🔇':'🔊';if(mute)OV.stop();if(mute&&vs)try{vs.stop()}catch(e){}};
 c.addEventListener('pointerdown',function(e){tx=e.clientX});c.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.buttons||e.pressure)tx=e.clientX});
 addEventListener('keydown',function(e){keys[e.key]=1});addEventListener('keyup',function(e){keys[e.key]=0});
 try{L=localStorage.getItem('ohg_lang')==='en'?'en':'vi';var o_=localStorage.getItem('ohg_game_op');if(o_==='+'||o_==='−')op=o_}catch(e){}size();text(false);pearls();requestAnimationFrame(frame);
