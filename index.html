@@ -294,6 +294,11 @@
     .card h3 { font-size: 1.25rem; margin-bottom: 10px; color: #ffffff; }
     .tag { display: inline-block; font-size: 0.78rem; color: var(--accent-gold); margin-bottom: 10px; font-weight: 600; }
     .card p { color: var(--text-muted); font-size: 0.96rem; margin-bottom: 18px; }
+    /* Daddy 1/1/2027 15:25: two columns on both products, so people choose at a glance */
+    .pick2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; }
+    .pick2 a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; padding: 8px 6px; border-radius: 16px; text-align: center; text-decoration: none; font-weight: 800; font-size: 17px; line-height: 1.25; color: #e8f6ff; background: rgba(77,208,225,.16); border: 1px solid rgba(140,215,240,.38); }
+    .pick2 a small { font-weight: 500; font-size: 13px; opacity: .9; } .pick2 a.go { background: #ffd98a; color: #3a2400; border-color: #ffd98a; } .pick2 a:hover { filter: brightness(1.08); }
+    @media (pointer: coarse) { .pick2.pet a.go { background: rgba(77,208,225,.16); color: #e8f6ff; border-color: rgba(140,215,240,.38); } .pick2.pet a:last-child { background: #ffd98a; color: #3a2400; border-color: #ffd98a; } }
     .card-links a {
       display: inline-block; color: var(--accent-aqua); text-decoration: none;
       font-size: 0.9rem; font-weight: 600; margin-right: 16px;
@@ -575,6 +580,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
             <span class="tag">Web app &bull; iPhone, iPad, Android, PC &amp; Mac</span>
             <h3>OceanGemMath</h3>
             <figure class="rally" style="margin:4px 0 14px"><img src="gem_sleep_bed.webp" alt="Gem asleep in a little sea bed, dreaming of Vietnamese egg coffee" loading="lazy" width="1200" height="633" /><figcaption><span data-vi="Suỵt&hellip; Gem đang ngủ, mơ ly cà phê trứng 💤">Shh&hellip; Gem is napping, dreaming of egg coffee 💤</span><br><a href="#deskpet" style="color:#ffe9b8" data-vi="Ba mẹ ơi: cà phê của Gem ở OceanGemDeskPet ☕">Grown-ups: Gem&rsquo;s coffee is at OceanGemDeskPet ☕</a></figcaption></figure>
+            <div class="pick2"><a class="go" href="https://minpam911-gem.github.io/FirstHiddenOceanGem/" data-vi="📘 Học Toán&lt;small&gt;Miễn phí mãi mãi&lt;/small&gt;">📘 Learn Math<small>Free forever</small></a><a href="games/" data-vi="🎮 Chơi Game&lt;small&gt;Một game miễn phí&lt;/small&gt;">🎮 Play Games<small>One game free</small></a></div>
             <p data-vi="Ứng dụng học toán yên bình, không quảng cáo dành cho các bé. Bài học toán cốt lõi miễn phí mãi mãi; có thêm gói tùy chọn $19.99/năm, không tự gia hạn, để mở khóa các rạn san hô dưới biển sâu.">
               A peaceful, ad-free math learning experience for children. Core learning lessons are 100% free forever, with an optional $19.99/year non-renewing pass to unlock deep-sea coral reef habitats.
             </p>
@@ -583,7 +589,6 @@ header { margin-top: 62px; border-bottom-color: transparent; }
             </p>
           </div>
           <div class="card-links">
-            <a href="https://minpam911-gem.github.io/FirstHiddenOceanGem/" data-vi="Mở OceanGemMath">Open OceanGemMath</a>
             <a href="privacy.html" data-vi="Chính sách quyền riêng tư (COPPA)">Privacy Policy (COPPA)</a>
             <a href="#support" data-vi="Hỗ trợ">Support</a>
           </div>
@@ -594,6 +599,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
             <span class="tag" data-vi="Windows PC &bull; Mac sắp có">Windows PC &bull; Mac coming soon</span><span class="tag from27" hidden data-vi="iPad &bull; Điện thoại: miễn phí">iPad &bull; Phone: free</span>
             <h3>OceanGemDeskPet</h3>
             <figure class="rally" style="margin:4px 0 14px"><img src="gem_awake.webp" alt="Gem wide awake after her coffee, leaning on a computer screen" loading="lazy" width="1200" height="877" /><figcaption><span data-vi="Uống cà phê xong, Gem tỉnh rồi! ☕">After her coffee, Gem is wide awake! ☕</span></figcaption></figure>
+            <div class="pick2 pet"><a class="go" href="https://github.com/minpam911-Gem/theoceanshiddengem.com/releases/latest/download/OceanGemSilentWorld_Windows.zip" data-vi="💻 Máy tính PC&lt;small&gt;Thử 30 ngày&lt;/small&gt;">💻 Windows PC<small>30-day trial</small></a><a href="silentworld/" data-vi="📱 Phone, iPad&lt;small&gt;Mở ngay, miễn phí&lt;/small&gt;">📱 Phone, iPad<small>Open now, free</small></a></div>
             <p class="deskpet"><span data-vi="<strong>WAKE GEM UP!</strong> Bé sứa cưng mang biển lên màn hình PC của bạn."><strong>WAKE GEM UP!</strong> Bring the ocean to your PC screen.</span></p>
             <p data-vi="Người bạn nhỏ trên màn hình máy tính, giúp bạn tập trung, dịu mắt và thư thái mỗi ngày, không làm phiền bằng thông báo.">
               A tranquil desktop companion designed for deep focus, gentle visual calm, and quiet daily reflection without intrusive notifications.
@@ -603,8 +609,6 @@ header { margin-top: 62px; border-bottom-color: transparent; }
             </p>
           </div>
           <div class="card-links">
-            <a href="https://github.com/minpam911-Gem/theoceanshiddengem.com/releases/latest/download/OceanGemSilentWorld_Windows.zip" data-vi="Tải về, dùng thử 30 ngày">Download for Windows, 30-day trial</a>
-            <a href="silentworld/" class="from27" hidden data-vi="Mở trên điện thoại, iPad: miễn phí">Open on phone or iPad, free</a>
             <a href="privacy.html" data-vi="Chính sách quyền riêng tư">Privacy Policy</a>
             <a href="#support" data-vi="Hỗ trợ">Support</a>
           </div>
