@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>OceanGemSilentWorld</title>
+<title>OceanGemDeskPet</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="A quiet ocean for your phone and tablet. Gem the jellyfish swims, glows and naps in her pearl shell. Free.">
 <meta name="theme-color" content="#04121f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Gem">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" href="../favicon.ico">
-<meta property="og:title" content="OceanGemSilentWorld"><meta property="og:description" content="Gem the jellyfish, quiet and glowing, on your screen."><meta property="og:image" content="https://theoceanshiddengem.com/icon-512.png">
+<meta property="og:title" content="OceanGemDeskPet"><meta property="og:description" content="Gem the jellyfish, quiet and glowing, on your screen."><meta property="og:image" content="https://theoceanshiddengem.com/icon-512.png">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#020a14;color:#dff4fb;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 #sea{position:fixed;inset:0;transition:background 1.6s}
@@ -42,9 +42,9 @@ h1{font-size:20px;margin:0 44px 2px 0;font-weight:650}h2{font-size:16px;margin:2
 <div id="sea" aria-hidden="true"></div><div id="rays" aria-hidden="true"></div>
 <button id="more" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sheet">&#9776;</button>
 <div id="tip" role="status"><button type="button" id="tipNo" aria-label="Close">&times;</button><button type="button" id="tipGo"><img src="qr.webp" width="230" alt="QR code: theoceanshiddengem.com" loading="lazy"><b>theoceanshiddengem.com</b><span data-t="qr"></span></button></div>
-<section id="sheet" aria-label="OceanGemSilentWorld">
+<section id="sheet" aria-label="OceanGemDeskPet">
   <button id="x" type="button" aria-label="Close">&times;</button>
-  <h1>OceanGemSilentWorld</h1><p data-t="intro"></p>
+  <h1>OceanGemDeskPet</h1><p data-t="intro"></p>
   <h2 data-t="seaT"></h2><div class="row" id="seas"><button class="b" type="button" data-sea="deep" data-t="deep"></button><button class="b" type="button" data-sea="night" data-t="night"></button><button class="b" type="button" data-sea="black" data-t="black"></button></div>
   <h2 data-t="deskT"></h2><p data-t="desk"></p><div class="row"><button class="b main" type="button" id="deskGo" data-t="deskGo"></button><button class="b" type="button" id="show" data-t="show"></button></div><p id="shown" role="status" style="margin-top:8px"></p>
   <h2 data-t="homeT"></h2><p id="how"></p><div class="row"><button class="b main" type="button" id="inst" data-t="inst" hidden></button></div>
@@ -70,13 +70,13 @@ h1{font-size:20px;margin:0 44px 2px 0;font-weight:650}h2{font-size:16px;margin:2
   document.querySelectorAll('[data-sea]').forEach(function (b) { b.onclick = function () { sea(b.dataset.sea); }; });
   $('lang').onclick = function () { L = L === 'vi' ? 'en' : 'vi'; set('ohg_lang', L); words(); };
   var url = 'https://theoceanshiddengem.com/';
-  $('send').onclick = function () { if (navigator.share) navigator.share({ title: 'OceanGemSilentWorld', text: T[L].tip, url: url }).catch(function () { }); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { $('sent').textContent = T[L].sent; }, function () { $('sent').textContent = url; }); else $('sent').textContent = url; };
+  $('send').onclick = function () { if (navigator.share) navigator.share({ title: 'OceanGemDeskPet', text: T[L].tip, url: url }).catch(function () { }); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { $('sent').textContent = T[L].sent; }, function () { $('sent').textContent = url; }); else $('sent').textContent = url; };
   function awake() { if (desk && 'wakeLock' in navigator && !document.hidden) navigator.wakeLock.request('screen').then(function (l) { if (!desk) { l.release(); return; } lock = l; }, function () { }); }
   function aquarium(on) { desk = on; document.body.classList.toggle('desk', on); if (on) { open(false); awake(); var d = document.documentElement; if (d.requestFullscreen && !app) d.requestFullscreen().catch(function () { }); } else { if (lock) { lock.release().catch(function () { }); lock = null; } if (document.fullscreenElement) document.exitFullscreen().catch(function () { }); } }
   $('deskGo').onclick = function (e) { e.stopPropagation(); aquarium(true); };
   addEventListener('click', function (e) { if (desk && !(e.target.closest && e.target.closest('.gv3-btn'))) aquarium(false); }); addEventListener('keydown', function (e) { if (desk && e.key === 'Escape') aquarium(false); });
   document.addEventListener('visibilitychange', awake);
-  $('show').onclick = function () { var u = 'https://theoceanshiddengem.com/silentworld/'; if (navigator.share) navigator.share({ title: 'OceanGemSilentWorld', text: T[L].showT, url: u }).catch(function () { }); else if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { $('shown').textContent = T[L].sent; }, function () { $('shown').textContent = u; }); else $('shown').textContent = u; };
+  $('show').onclick = function () { var u = 'https://theoceanshiddengem.com/silentworld/'; if (navigator.share) navigator.share({ title: 'OceanGemDeskPet', text: T[L].showT, url: u }).catch(function () { }); else if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { $('shown').textContent = T[L].sent; }, function () { $('shown').textContent = u; }); else $('shown').textContent = u; };
   var bip = null; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; $('inst').hidden = false; }); $('inst').onclick = function () { if (bip) { bip.prompt(); bip = null; $('inst').hidden = true; } };
   // Daddy 12/31 14:58: phone and tablet show only the QR; the Wake Gem Up protest is a treat of the PC version. First after 3 minutes, then once an hour, 12 seconds.
   $('tipGo').onclick = function (e) { e.stopPropagation(); if (desk) aquarium(false); open(true); }; $('tipNo').onclick = function (e) { e.stopPropagation(); $('tip').classList.remove('on'); };
