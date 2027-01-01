@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ocean Math Games | THE OCEAN'S HIDDEN GEM</title>
 <meta name="description" content="Calm ocean math games for children with a talking voice in Vietnamese and English. No ads, no account.">
+<script>/* the family's own copy: opened once with ?han this device stays open, also from the home-screen icon */
+window.HAN=/[?&]han\b/.test(location.search);try{if(HAN)localStorage.setItem('ohg_han','1');else if(localStorage.getItem('ohg_han')==='1')HAN=true}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f93ad"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ocean Games"><link rel="icon" href="../favicon.ico"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -68,7 +70,7 @@ h1{font-size:clamp(26px,5.4vmin,40px);text-align:center;line-height:1.15;text-sh
 (function(){
 var $=function(i){return document.getElementById(i)},V=OceanVoice,L='vi',lv=1,A=$('area'),cur=null,goal=10,score=0,strk=0,Q=null,lock=false,loop=null,T0=0,miss=0,timers=[];
 // Daddy 12/31 17:11: learning math is free and ONE game is free, with the child's voice; the other games open when Gem is awake (coffee). ?han = the family's own copy
-var AWAKE=/[?&]han\b/.test(location.search),FREE='bubble';
+var AWAKE=!!window.HAN,FREE='bubble';
 function talks(){return AWAKE||!!cur&&cur.id===FREE}
 function say(k){if(talks())V.say(k)}
 function cheer(kid,k){if(talks()&&!V.kid(kid))V.say(k)}
@@ -146,7 +148,7 @@ function play(id){if(!AWAKE&&id!==FREE){coffee();return}$('tip').hidden=true;V.k
 function menu(say){timers.forEach(clearTimeout);timers=[];clear();cur=null;Q=null;lock=false;V.stop();$('win').hidden=true;$('game').hidden=true;$('menu').hidden=false;$('home').textContent='🏠';dots();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}text();if(say)say(['menu'])}
 function text(){var t=T[L];document.documentElement.lang=L;$('h').textContent=t.h;$('lang').textContent=L==='vi'?'EN':'VI';$('note').textContent=t.note;$('air').textContent=t.air;$('lv').innerHTML='';t.lv.forEach(function(n,i){var e=el('<',n,$('lv'));e.setAttribute('aria-pressed',lv===i+1);e.onclick=function(){lv=i+1;put('ohg_games_lv',lv);V.wake();V.tone([523],.06);text()}});
   var pic={bubble:'<span class="bub" style="position:relative;width:74px;height:74px;font-size:31px;display:flex;align-items:center;justify-content:center">8</span>',feed:'<span style="width:84px;height:140px;margin-top:34px;background:url(gem.webp) 0 0/1300% 200%"></span>',race:'<span style="width:132px;height:90px;transform:scaleX(-1);background:url(rua.webp) 0 0/1200% 200%"></span>',count:'<img src="'+IMG('star2')+'" alt="" style="height:62%"><img src="'+IMG('star')+'" alt="" style="height:62%">',match:'<span class="cd up_" style="width:56px;height:70px;font-size:23px;margin-right:8px"><span>2+3</span></span><span class="cd up_" style="width:56px;height:70px;font-size:27px"><span>5</span></span>',boat:'<img src="'+IMG('shells')+'" alt="" style="height:66%">'};
-  $('grid').innerHTML='';Object.keys(pic).forEach(function(k){var e=document.createElement(k==='boat'?'a':'button');e.className='tile';e.innerHTML='<span class="pic">'+pic[k]+'</span><b>'+t.g[k]+'</b><i class="bd">'+(AWAKE||k===FREE?'🔊':'🔒')+'</i>';if(!AWAKE&&k!==FREE){e.classList.add('lk');e.insertAdjacentHTML('beforeend','<em>☕ Wake Gem Up</em>')}else if(!AWAKE)e.insertAdjacentHTML('beforeend','<em class="fr">'+(L==='vi'?'Chơi miễn phí':'Free to play')+'</em>');if(k==='boat'){e.href='boat.html'+(AWAKE?location.search:'');e.onclick=function(x){if(!AWAKE){x.preventDefault();coffee()}}}else e.onclick=function(){play(k)};$('grid').appendChild(e)});
+  $('grid').innerHTML='';Object.keys(pic).forEach(function(k){var e=document.createElement(k==='boat'?'a':'button');e.className='tile';e.innerHTML='<span class="pic">'+pic[k]+'</span><b>'+t.g[k]+'</b><i class="bd">'+(AWAKE||k===FREE?'🔊':'🔒')+'</i>';if(!AWAKE&&k!==FREE){e.classList.add('lk');e.insertAdjacentHTML('beforeend','<em>☕ Wake Gem Up</em>')}else if(!AWAKE)e.insertAdjacentHTML('beforeend','<em class="fr">'+(L==='vi'?'Chơi miễn phí':'Free to play')+'</em>');if(k==='boat'){e.href='boat.html'+(AWAKE?'?han':'');e.onclick=function(x){if(!AWAKE){x.preventDefault();coffee()}}}else e.onclick=function(){play(k)};$('grid').appendChild(e)});
   $('colT').textContent=t.col+' '+own.length+'/'+ST.length;$('colI').innerHTML=ST.map(function(s){return '<img src="'+IMG(s)+'" alt="" class="'+(own.indexOf(s)<0?'no':'')+'">'}).join('')}
 $('home').onclick=function(e){if(cur){e.preventDefault();menu()}};$('q').onclick=function(){if(talks())speak();else coffee()};$('again').onclick=function(){play(cur.id)};$('other').onclick=function(){menu(true)};
 $('lang').onclick=function(){L=L==='vi'?'en':'vi';V.lang=L;put('ohg_lang',L);V.wake();if(cur)speak();else{text();say(['menu'])}};$('snd').onclick=function(){V.on=!V.on;if(!V.on)V.stop();this.textContent=V.on?'🔊':'🔇'};
