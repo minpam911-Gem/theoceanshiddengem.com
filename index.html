@@ -1354,6 +1354,26 @@ void main() {
       q.strokeStyle = '#6d431d'; q.lineWidth = w * .062; q.beginPath(); q.ellipse(0, 0, a * .965, b * .95, 0, 0, 6.2832); q.stroke(); q.strokeStyle = '#d3a263'; q.lineWidth = w * .040; q.beginPath(); q.ellipse(0, -w * .006, a * .965, b * .95, 0, 0, 6.2832); q.stroke();       // rim
       q.strokeStyle = 'rgba(74,42,16,.75)'; q.lineWidth = w * .010; for (j = 0; j < 40; j++) { th = j / 40 * 6.2832; q.beginPath(); q.moveTo(Math.cos(th) * a * .925, Math.sin(th) * b * .90 - w * .006); q.lineTo(Math.cos(th + .05) * a * 1.005, Math.sin(th + .05) * b * 1.0 - w * .006); q.stroke(); }
       q.save(); q.translate(a * .10, -b * .10); q.rotate(-.50); q.lineCap = 'round'; q.shadowColor = 'rgba(30,16,5,.6)'; q.shadowBlur = 3 * K; q.shadowOffsetY = 2 * K; q.strokeStyle = '#e0b87c'; q.lineWidth = w * .030; q.beginPath(); q.moveTo(-a * .72, 0); q.lineTo(a * .86, 0); q.stroke(); q.fillStyle = '#3f8fa8'; q.beginPath(); q.ellipse(a * 1.06, 0, a * .27, w * .046, 0, 0, 6.2832); q.fill(); q.restore();       // paddle, sea-blue blade
+      // Daddy 1/1/2027 13:17: coffee for Gem rides in the basket boat - ca phe trung and ca phe phin
+      (function () {
+        var u = w / 82, ink = '#2c170a';
+        function cup(cx, by, top, bot, h, bands) {
+          function shape() { q.beginPath(); q.moveTo(cx - top, by - h); q.lineTo(cx - bot, by - 1.2 * u); q.quadraticCurveTo(cx, by + 1.8 * u, cx + bot, by - 1.2 * u); q.lineTo(cx + top, by - h); q.closePath(); }
+          q.fillStyle = 'rgba(20,10,3,.45)'; q.beginPath(); q.ellipse(cx + 1.5 * u, by, bot * 1.35, 2.4 * u, 0, 0, 6.2832); q.fill();
+          shape(); q.fillStyle = '#eef3f4'; q.fill(); q.save(); shape(); q.clip(); bands.forEach(function (n) { q.fillStyle = n[2]; q.fillRect(cx - top, by - h * n[0], top * 2, h * (n[0] - n[1])); }); q.fillStyle = 'rgba(255,255,255,.55)'; q.fillRect(cx - top * .72, by - h, 1.5 * u, h * .86); q.restore();
+          shape(); q.strokeStyle = ink; q.lineWidth = 1.1 * u; q.lineJoin = 'round'; q.stroke();
+        }
+        q.rotate(-turn);
+        cup(-11.5 * u, 11 * u, 8.6 * u, 6.2 * u, 22 * u, [[1, .48, '#ffd977'], [.48, .40, '#a5622c'], [.40, .05, '#43200d']]);
+        q.fillStyle = '#ffeaa6'; q.beginPath(); q.ellipse(-11.5 * u, -11 * u, 8.6 * u, 3 * u, 0, 0, 6.2832); q.fill(); q.strokeStyle = ink; q.lineWidth = 1.1 * u; q.stroke(); q.fillStyle = '#b87935'; [[-3, -.4], [0, .7], [2.6, -.6], [.6, -1.1]].forEach(function (d) { q.beginPath(); q.arc((-11.5 + d[0]) * u, (-11 + d[1]) * u, .7 * u, 0, 6.2832); q.fill(); });
+        cup(11 * u, 11 * u, 7.6 * u, 5.8 * u, 17 * u, [[.80, .26, '#3a1a0a'], [.26, .05, '#f6dfb0']]);
+        var me = q.createLinearGradient(3 * u, 0, 19 * u, 0); me.addColorStop(0, '#8a96a3'); me.addColorStop(.3, '#fbfdff'); me.addColorStop(.62, '#b9c4cf'); me.addColorStop(1, '#7d8996'); q.strokeStyle = ink; q.lineWidth = 1.1 * u;
+        q.beginPath(); q.moveTo(18 * u, -17 * u); q.quadraticCurveTo(24 * u, -17 * u, 21.500 * u, -10.500 * u); q.lineWidth = 2.6 * u; q.stroke(); q.strokeStyle = '#dfe6ec'; q.lineWidth = 1.1 * u; q.stroke(); q.strokeStyle = ink;
+        q.fillStyle = me; q.beginPath(); q.rect(4 * u, -19 * u, 14 * u, 13 * u); q.fill(); q.stroke(); q.beginPath(); q.ellipse(11 * u, -6 * u, 11 * u, 2.7 * u, 0, 0, 6.2832); q.fill(); q.stroke(); q.beginPath(); q.ellipse(11 * u, -19.500 * u, 8 * u, 2.4 * u, 0, 0, 6.2832); q.fill(); q.stroke(); q.fillStyle = ink; q.beginPath(); q.arc(11 * u, -22.400 * u, 1.3 * u, 0, 6.2832); q.fill();
+        q.lineCap = 'round'; q.strokeStyle = 'rgba(255,255,255,.85)'; q.lineWidth = 1.5 * u; [-14, -9].forEach(function (x0) { q.beginPath(); q.moveTo(x0 * u, -16 * u); q.bezierCurveTo((x0 - 3) * u, -19 * u, (x0 + 3) * u, -21.500 * u, x0 * u, -25 * u); q.stroke(); });
+      })();
+      q.rotate(turn); q.strokeStyle = '#6d431d'; q.lineWidth = w * .062; q.beginPath(); q.ellipse(0, 0, a * .965, b * .95, 0, .35, 2.79); q.stroke(); q.strokeStyle = '#d3a263'; q.lineWidth = w * .040; q.beginPath(); q.ellipse(0, -w * .006, a * .965, b * .95, 0, .35, 2.79); q.stroke();
+      q.strokeStyle = 'rgba(74,42,16,.75)'; q.lineWidth = w * .010; for (j = 2; j < 19; j++) { th = j / 40 * 6.2832; q.beginPath(); q.moveTo(Math.cos(th) * a * .925, Math.sin(th) * b * .90 - w * .006); q.lineTo(Math.cos(th + .05) * a * 1.005, Math.sin(th + .05) * b - w * .006); q.stroke(); }
       q.restore();
     }).apply(null, [bx, by, bw, -.08]); // Daddy 12/28: the basket boat drifts slowly along the sand - left almost to the menu, then back near the name "Viet Nam"
     drift = { x: bx, y: by, l: Math.max(bw * .62 + 8, W * (m ? .085 : .078)), r: W * (m ? .235 : mid ? .195 : .207), w: bw }; window.__basket = [(drift.l + drift.r) / 2, Math.max(coast(drift.l), coast(drift.r)) + bw * .26, bw, (drift.r - drift.l) / 2]; window.dispatchEvent(new Event('basket')); tex(1, bo, true); g.uniform3f(L.T, bx, by + bw * .083, bw / 2);
