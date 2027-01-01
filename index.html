@@ -475,6 +475,19 @@ header { margin-top: 62px; border-bottom-color: transparent; }
 .treasure .hint { opacity: 1; color: #e2f6fb; text-shadow: 0 1px 6px rgba(2,24,38,.75); }
 @media (max-width: 599px) { .shore { height: 700px; } header { margin-top: 58px; } }
 </style>
+  <style>
+    /* OceanRally (Daddy 1/1/2027): every empty spot on the page is another stop of the Wake Gem Up rally, in English, Vietnamese and Spanish */
+    .rally{margin:0}.rally img{display:block;width:100%;height:auto;border-radius:18px}.rally figcaption{margin-top:8px;text-align:center;font-size:13px;color:var(--text-muted)}.rally b{color:#ffe9b8;font-weight:600}
+    .try-row{display:flex;justify-content:center;align-items:center;gap:26px}.try-row>.try-card{flex:0 1 auto;margin-left:0;margin-right:0}.try-row>.rally{flex:1 1 0;min-width:0;max-width:300px}
+    @media (min-width:960px){.try-row{margin-left:max(-140px,calc((912px - 100vw)/2 + 26px));margin-right:max(-140px,calc((912px - 100vw)/2 + 26px))}}
+    @media (max-width:939px){.try-row{display:block}.try-row>.try-card{margin-left:auto;margin-right:auto}.try-row>.rally{display:none}}
+    .rally3{position:relative;aspect-ratio:750/396;border-radius:14px;overflow:hidden}.rally3 img{position:absolute;inset:0;height:100%;border-radius:0;opacity:0;animation:rally3 15s linear infinite}.rally3 img:nth-child(1){opacity:1}.rally3 img:nth-child(2){animation-delay:5s}.rally3 img:nth-child(3){animation-delay:10s}
+    @keyframes rally3{0%{opacity:0}5%,33%{opacity:1}38%,100%{opacity:0}}
+    .t-diamond{position:relative}.t-diamond .hint{visibility:hidden}.deskpet-tag{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);padding:2px 11px;border-radius:12px;background:#ffd98a;color:#3a2107;font-weight:750;font-size:14px;line-height:1.5;letter-spacing:.02em;white-space:nowrap}
+    @media (max-width:640px){.deskpet-tag{bottom:auto;top:calc(100% + 2px);left:auto;right:-14px;transform:none;font-size:10.5px;padding:2px 8px}}.card .tag{margin-right:12px}
+    .deskpet{margin:0 0 14px}.deskpet-h.deskpet-h{font-size:clamp(26px,3.2vw,33px);margin-bottom:4px;line-height:1.15;font-weight:800;letter-spacing:-.01em;color:#ffd98a}.deskpet span{display:block;margin-top:3px;color:#dff6fb;font-size:15px}
+    @media (prefers-reduced-motion:reduce){.rally3 img{animation:none}}
+  </style>
 </head>
 <body>
 <canvas class="shore" aria-hidden="true"></canvas>
@@ -486,7 +499,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     <h3 data-vi="Sản phẩm">Products</h3>
     <div class="menu-links">
       <a href="#products" data-vi="OceanGemMath">OceanGemMath</a>
-      <a href="#products" data-vi="OceanGemSilentWorld">OceanGemSilentWorld</a>
+      <a href="#products" data-vi="OceanGemDeskPet">OceanGemDeskPet</a>
       <a href="#try" data-vi="Làm thử OceanGemMath">Try OceanGemMath</a>
       <a href="games/" data-vi="🎮 Game toán đại dương">🎮 Ocean math games</a>
       <a href="#lessons" data-vi="Bài học toán mini">Ocean Math Mini Lessons</a>
@@ -520,9 +533,10 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       <button class="treasure t-logo" type="button" data-big="center_qr.png?v=qr5" data-alt="OceanGemHomePage QR code to open theoceanshiddengem.com on your phone" aria-label="Show the OceanGemHomePage QR code">
         <span class="logo-wrap"><img src="logo.png?v=vn3" alt="The Ocean's Hidden Gem logo: glowing jellyfish over the map of Vietnam" /><canvas class="logo-spark" aria-hidden="true"></canvas></span>
       </button>
-      <button class="treasure t-side t-diamond" type="button" data-big="diamond_qr.png?v=qr5" data-alt="OceanGemSilentWorld QR code inside Gem's pearl shell" aria-label="Show the OceanGemSilentWorld QR code">
+      <button class="treasure t-side t-diamond" type="button" data-big="diamond_qr.png?v=qr5" data-alt="OceanGemDeskPet QR code inside Gem's pearl shell" aria-label="Show the OceanGemDeskPet QR code">
         <span class="side-spin-box"><canvas id="sideSpin"></canvas></span>
-        <span class="hint" data-vi="OceanGemSilentWorld">OceanGemSilentWorld</span>
+        <span class="hint" data-vi="OceanGemDeskPet">OceanGemDeskPet</span>
+        <span class="deskpet-tag" aria-hidden="true">OceanGemDeskPet</span>
       </button>
     </div>
     <p class="motto-line"><span data-vi="<span class='ocean-motto'>Đến với Gem bằng nụ cười, ra về với cả ký ức ...</span> <span class='motto-end'><span class='note'>🎶</span><span class='m2'>của biển</span></span>"><span class='ocean-motto'>Come to Gem with a smile, go home with a memory ...</span> <span class='motto-end'><span class='note'>🎶</span><span class='m2'>of the Ocean</span></span></span><span class="motto-sea" aria-hidden="true"><span class="sea" id="mottoGem">🪼</span><span class="sea s">🐚</span><span class="sea w">🌊</span><i>...</i></span></p>
@@ -571,7 +585,8 @@ header { margin-top: 62px; border-bottom-color: transparent; }
         <div class="card">
           <div>
             <span class="tag" data-vi="Windows PC &bull; Mac sắp có">Windows PC &bull; Mac coming soon</span><span class="tag from27" hidden data-vi="iPad &bull; Điện thoại: miễn phí">iPad &bull; Phone: free</span>
-            <h3>OceanGemSilentWorld</h3>
+            <h3 class="deskpet-h">OceanGemDeskPet</h3>
+            <p class="deskpet"><span data-vi="<strong>WAKE GEM UP!</strong> Bé sứa cưng mang biển lên màn hình PC của bạn."><strong>WAKE GEM UP!</strong> Bring the ocean to your PC screen.</span></p>
             <p data-vi="Người bạn nhỏ trên màn hình máy tính, giúp bạn tập trung, dịu mắt và thư thái mỗi ngày, không làm phiền bằng thông báo.">
               A tranquil desktop companion designed for deep focus, gentle visual calm, and quiet daily reflection without intrusive notifications.
             </p>
@@ -595,6 +610,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
             <p data-vi="Gem đang chọn áo mới! 💙💛 Bộ sưu tập Gem nhiều màu, nhiều dáng để bạn chọn bé mình thương nhất. Các bé đang tập bơi, bơi đẹp rồi mới ra mắt.">
               Gem is trying on new looks! 💙💛 A collection of Gems in many colors and shapes, so you can pick the one you love most. They are still in swim class and will debut once they swim beautifully.
             </p>
+            <figure class="rally" style="margin:18px 0 20px"><img src="rally_all.webp" alt="International Rally: sea friends ask Gem to wake up in English, Vietnamese and Spanish" loading="lazy" width="750" height="396" /><figcaption><b>OceanRally</b> &bull; <span data-vi="Biểu tình quốc tế, vui nhất đại dương!">International, the funniest protest in the sea!</span></figcaption></figure>
           </div>
           <div class="card-links">
             <a href="#support" data-vi="Giữ liên lạc">Stay Connected</a>
@@ -605,6 +621,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
           <div>
             <span class="tag" data-vi="Sắp ra mắt &amp;bull; Hệ sinh thái OceanFlow">Coming Soon &bull; OceanFlow Ecosystem</span>
             <h3>TMT Coffee Corner</h3>
+            <figure style="margin:4px 0 14px"><img src="gem_check_in.webp" alt="Gem waves hello and holds a Wake Gem Up sign at TMT Coffee Corner (concept picture)" loading="lazy" width="1000" height="912" style="display:block;width:100%;height:auto;border-radius:14px" /><figcaption style="margin-top:8px;text-align:center;font-size:13px;color:var(--text-muted)"><span data-vi="Gem check in trước nha! 📸 Hình ý tưởng, quán chưa mở.">Gem checked in first! 📸 Concept picture, not open yet.</span><br><b style="color:#ffe9b8;font-weight:600" data-vi="📍 Địa chỉ: đang tải&hellip; Gem chưa đủ cà phê 🪼💤">📍 Address: still loading&hellip; Gem needs more coffee 🪼💤</b></figcaption></figure>
             <p data-vi="Góc cộng đồng và phong cách sống ấm cúng của OceanFlow &mdash; mang sự ấm áp, giản dị và tinh tế vào từng khoảnh khắc mỗi ngày.">
               A cozy community and lifestyle corner by OceanFlow Ecosystem&mdash;bringing warmth, simplicity, and thoughtful craft to everyday moments.
             </p>
@@ -620,6 +637,8 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       <h2 data-vi="Làm Thử OceanGemMath">Try OceanGemMath</h2>
       <p class="lessons-sub" data-vi="Mỗi ngày bé được làm thử 10 bài miễn phí ngay tại đây.">Little learners can try 10 free problems here every day.</p>
       <div class="lessons-cta" style="margin:0 0 22px"><a class="main" href="games/" data-vi="🎮 Chơi game Nổ bong bóng, miễn phí">🎮 Play Bubble Pop, free</a></div>
+      <div class="try-row">
+      <figure class="rally"><img src="rally_en.webp" alt="The Coffee Protest: a crab, a starfish and a pufferfish hold signs that say Wake Gem Up" loading="lazy" width="750" height="396" /><figcaption><b>OceanRally</b> &bull; English</figcaption></figure>
       <div class="try-card" id="tryCard">
         <div class="try-modes" role="group" aria-label="Level">
           <button type="button" data-m="easy" aria-pressed="true" data-vi="Toán 1">Math 1</button>
@@ -641,6 +660,8 @@ header { margin-top: 62px; border-bottom-color: transparent; }
         <div class="try-done" id="tryDone" hidden></div>
         <div class="try-count" id="tryCount"></div>
         <div class="try-gem-note" data-vi="Gem đang ngủ... Trong app, đăng ký gói năm thì bé làm đúng là Gem thức dậy và tặng quà!">Gem is sleeping... In the app, with a yearly plan, right answers wake Gem up and earn treasures!</div>
+      </div>
+      <figure class="rally"><img src="rally_es.webp" alt="Protesta por el café: un cangrejo, una estrella y un pulpo con carteles de Despierta Gem" loading="lazy" width="750" height="396" /><figcaption><b>OceanRally</b> &bull; Español</figcaption></figure>
       </div>
     </section>
 
@@ -688,6 +709,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
           <h3>5 + 5 = 10</h3>
           <span class="tag">K &ndash; Grade 1 &bull; Đếm cánh sao biển &bull; Count the arms</span>
         </div>
+        <div class="card" id="rallyStop" style="justify-content:center"><figure class="rally"><div class="rally3"><img src="rally_en.webp" alt="The Coffee Protest: a crab, a starfish and a pufferfish hold signs that say Wake Gem Up" loading="lazy" width="750" height="396" /><img src="rally_vi.webp" alt="Cuộc biểu tình đòi cà phê: cua, sao biển và rùa cầm bảng Dậy đi Gem ơi" loading="lazy" width="750" height="396" /><img src="rally_es.webp" alt="Protesta por el café: un cangrejo, una estrella y un pulpo con carteles de Despierta Gem" loading="lazy" width="750" height="396" /></div><figcaption style="font-size:14px;line-height:1.6"><b style="display:block;font-size:20px;margin:6px 0 2px">OceanRally 📢</b>Wake Gem Up! &bull; Dậy đi Gem ơi! &bull; ¡Despierta, Gem!</figcaption></figure></div>
       </div>
       <div class="lessons-cta">
         <a class="main" href="https://minpam911-gem.github.io/FirstHiddenOceanGem/" data-vi="Học toán miễn phí với OceanGemMath">Learn math free with OceanGemMath</a>
@@ -718,8 +740,8 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     <section id="support">
       <div class="support-box">
         <h2 data-vi="Hỗ trợ &amp;amp; Liên hệ">Support &amp; Inquiries</h2>
-        <p style="color: var(--text-muted); margin-bottom: 12px;" data-vi="Cần hỗ trợ về OceanGemMath, OceanGemSilentWorld, hay muốn hỏi studio? Liên hệ trực tiếp với chúng tôi:">
-          Need help with OceanGemMath, OceanGemSilentWorld, or have a question for our studio? Reach us directly:
+        <p style="color: var(--text-muted); margin-bottom: 12px;" data-vi="Cần hỗ trợ về OceanGemMath, OceanGemDeskPet, hay muốn hỏi studio? Liên hệ trực tiếp với chúng tôi:">
+          Need help with OceanGemMath, OceanGemDeskPet, or have a question for our studio? Reach us directly:
         </p>
         <p>
           Email: <a href="mailto:oceanhiddengemflowcatcher@gmail.com">oceanhiddengemflowcatcher@gmail.com</a>
@@ -1349,5 +1371,12 @@ void main() {
   <script src="gem_v3.js?v=34"></script>
   <script src="gem_turtle.js?v=7" defer></script>
   <script src="gem_coast.js?v=6" defer></script>
+  <script>
+  (function () {   // the rally stop fills a hole in the lessons; where the rows are already full (two columns) it stays away
+    var s = document.getElementById('rallyStop'); if (!s) return;
+    function f() { s.style.display = getComputedStyle(s.parentNode).gridTemplateColumns.split(' ').length === 2 ? 'none' : ''; }
+    f(); addEventListener('resize', f);
+  })();
+  </script>
 </body>
 </html>
