@@ -1217,11 +1217,11 @@ void main() {
   if (d > 0.) {                                          // water
     float q = d / S + (fb(vec2(x * .011, d * .022 - t * .03)) - .5) * 46. * smoothstep(8., 70., d), e = q * 1.13;
     float dp = smoothstep(90., 260., d); e += dp * S * (26. * sin(x * .0055 + t * .42) + 15. * sin(x * .0128 - t * .3 + 1.7) + 60. * (fb(vec2(x * .0042 + t * .035, p.y * .0075 - t * .05)) - .5));       // the deep breathes: slow swell
-    vec3 w = mix(vec3(.72, .89, .82), vec3(.30, .73, .745), smoothstep(6., 72., e)); w = mix(w, vec3(.125, .435, .535), smoothstep(50., 135., e)); w = mix(w, vec3(.062, .285, .405), smoothstep(120., 260., e)); w = mix(w, vec3(.035, .165, .27), smoothstep(230., 470., e)); w = mix(w, vec3(.022, .085, .135), smoothstep(430., 800., e));
+    vec3 w = mix(vec3(.72, .89, .82), vec3(.30, .73, .745), smoothstep(6., 72., e)); w = mix(w, vec3(.155, .480, .570), smoothstep(40., 190., e)); w = mix(w, vec3(.085, .330, .440), smoothstep(120., 340., e)); w = mix(w, vec3(.045, .195, .300), smoothstep(230., 560., e)); w = mix(w, vec3(.024, .095, .150), smoothstep(400., 860., e));
     float ca = 1. - smoothstep(0., .20, cell(vec2(x * .022 + n(p * .03) * 1.9, d * .04 + n(p * .024 + 9.) * 1.6 + t * .05))); w += ca * .03 * smoothstep(10., 40., d) * (1. - smoothstep(60., 170., d));
     float a = atan(x - R.x * .5, p.y + R.x * .55); float ray = smoothstep(.46, .8, n(vec2(a * 15. + 2., t * .06))) * .7 + smoothstep(.5, .85, n(vec2(a * 34., t * .09 + 5.))) * .3;
     w += ray * vec3(.045, .10, .11) * smoothstep(40., 130., d) * (1. - smoothstep(260., 560., d));
-    float dk = smoothstep(.27 * V, .55 * V, p.y + 20. * sin(x * .0055 + t * .42) + 12. * sin(x * .0128 - t * .3 + 1.7) + 70. * (fb(vec2(x * .0042 + t * .035, p.y * .0075 - t * .05)) - .5)); w = mix(w, vec3(.018, .078, .125), dk * .9);      // the lower half of the screen stays dark sea
+    float dk = smoothstep(.20 * V, 1.12 * V, p.y + 20. * sin(x * .0055 + t * .42) + 12. * sin(x * .0128 - t * .3 + 1.7) + 70. * (fb(vec2(x * .0042 + t * .035, p.y * .0075 - t * .05)) - .5)); w = mix(w, vec3(.018, .078, .125), dk * .9);      // Daddy 12/31 20:54: one long ombre from light to deep, no line in the middle
     float cu = fb(vec2(x * .0035 - t * .03, p.y * .014 + t * .045 + 1.6 * n(vec2(x * .006, t * .06)))); w += dp * smoothstep(.5, .78, cu) * vec3(.012, .058, .078) * (1. - .45 * dk);      // faint currents sliding through the dark
     col = mix(col, w, mix(.22, 1., smoothstep(0., 74. * S, d)));
     for (int i = 5; i < 14; i++) {                       // bubbles rising from the deep
