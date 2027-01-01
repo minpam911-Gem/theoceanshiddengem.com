@@ -258,6 +258,7 @@
       color: var(--text-muted); font-size: .85rem; opacity: 0; transition: opacity .3s .3s;
     }
     .reveal.show .close-hint { opacity: .8; }
+    .reveal.is-rally img { width: min(92vw, 860px, 104vh); height: auto; border-radius: 22px; }
 
     .badge {
       display: inline-block;
@@ -482,6 +483,9 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     @media (min-width:960px){.try-row{margin-left:max(-140px,calc((912px - 100vw)/2 + 26px));margin-right:max(-140px,calc((912px - 100vw)/2 + 26px))}}
     @media (max-width:939px){.try-row{display:block}.try-row>.try-card{margin-left:auto;margin-right:auto}.try-row>.rally{display:none}}
     .rally3{position:relative;aspect-ratio:750/396;border-radius:14px;overflow:hidden}.rally3 img{position:absolute;inset:0;height:100%;border-radius:0;opacity:0;animation:rally3 15s linear infinite}.rally3 img:nth-child(1){opacity:1}.rally3 img:nth-child(2){animation-delay:5s}.rally3 img:nth-child(3){animation-delay:10s}
+    .rally4{position:relative;max-width:760px;margin:0 auto;aspect-ratio:1212/888;border-radius:24px;overflow:hidden;background:#0c3a4c}.rally4 img{position:absolute;inset:-.6%;width:101.2%;height:101.2%;max-width:none;border-radius:0;object-fit:cover;opacity:0;animation:rally4 24s linear infinite}.rally4 img:nth-child(1){opacity:1}.rally4 img:nth-child(2){animation-delay:6s}.rally4 img:nth-child(3){animation-delay:12s}.rally4 img:nth-child(4){animation-delay:18s}
+    @keyframes rally4{0%{opacity:0}4%,25%{opacity:1}29%,100%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){.rally4 img{animation:none}}
     @keyframes rally3{0%{opacity:0}5%,33%{opacity:1}38%,100%{opacity:0}}
     .t-diamond{position:relative}.t-diamond .hint{visibility:hidden}.deskpet-tag{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);padding:2px 11px;border-radius:12px;background:#ffd98a;color:#3a2107;font-weight:750;font-size:14px;line-height:1.5;letter-spacing:.02em;white-space:nowrap}
     @media (max-width:640px){.deskpet-tag{bottom:auto;top:calc(100% + 2px);left:auto;right:-14px;transform:none;font-size:10.5px;padding:2px 8px}}@media (min-width:641px){.tag.from27::before{content:"\00a0\2022\00a0"}}
@@ -635,6 +639,12 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       </div>
     </section>
 
+    <section id="rally">
+      <h2>OceanRally 📢</h2>
+      <p class="lessons-sub" data-vi="Cả đại dương cùng gọi Gem dậy, bằng 4 thứ tiếng.">The whole ocean calls Gem to wake up, in four languages.</p>
+      <figure class="rally"><div class="rally4"><img src="parade_en.webp" alt="Ocean Rally in English: crab, turtle, octopus, starfish, seahorse and lobster bring coffee and signs for sleeping Gem. Seahorse sign: New York" loading="lazy" width="1212" height="888" /><img src="parade_vi.webp" alt="Ocean Rally tiếng Việt: Đánh thức Gem, Để Gem bơi, Cà phê cho Gem. Bảng cá ngựa: Los Angeles" loading="lazy" width="1212" height="888" /><img src="parade_es.webp" alt="Ocean Rally en español: Despierta a Gem, Deja que Gem nade, Café para Gem. Caballito de mar: Chicago" loading="lazy" width="1212" height="888" /><img src="parade_fr.webp" alt="Ocean Rally en français : Réveillez Gem, Laissez Gem nager, Du café pour Gem. Hippocampe : Detroit" loading="lazy" width="1212" height="888" /></div><figcaption style="font-size:14px;line-height:1.7">Wake Gem Up! &bull; Đánh thức Gem! &bull; ¡Despierta a Gem! &bull; Réveillez Gem !<br>📍 New York &bull; Los Angeles &bull; Chicago &bull; Detroit</figcaption></figure>
+    </section>
+
     <section id="try">
       <h2 data-vi="Làm Thử OceanGemMath">Try OceanGemMath</h2>
       <p class="lessons-sub" data-vi="Mỗi ngày bé được làm thử 10 bài miễn phí ngay tại đây.">Little learners can try 10 free problems here every day.</p>
@@ -770,10 +780,16 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     // Each treasure grows out of its own spot into its big QR view; tap anywhere to fold it back.
     (function () {
       var reveal = document.getElementById('reveal'), big = document.getElementById('revealImg'), current = null;
+      // Daddy 1/1/2027: an OceanRally picture pops up at random in front of a QR; one tap turns it into the QR, the next tap closes
+      var hint = reveal.querySelector('.close-hint'), deck = [], rally = false, RALLY = ['en', 'vi', 'es', 'fr'];
+      function say(next) { var vi = document.documentElement.lang === 'vi'; hint.textContent = next ? (vi ? 'Chạm để xem mã QR' : 'Tap to see the QR code') : (vi ? 'Chạm bất kỳ đâu để đóng' : 'Tap anywhere to close'); }
+      function qr(btn) { rally = false; reveal.classList.remove('is-rally'); big.src = btn.getAttribute('data-big'); big.alt = btn.getAttribute('data-alt'); say(false); }
+      function draw() { if (!deck.length) deck = RALLY.slice().sort(function () { return Math.random() - .5; }); return deck.pop(); }
+      big.addEventListener('error', function () { if (rally && current) qr(current); });      // picture missing: straight to the QR
       function open(btn) {
         var r = (btn.querySelector('img') || btn.querySelector('canvas')).getBoundingClientRect();
-        big.src = btn.getAttribute('data-big');
-        big.alt = btn.getAttribute('data-alt');
+        if (Math.random() < .5) { rally = true; reveal.classList.add('is-rally'); big.src = 'parade_' + draw() + '.webp'; big.alt = 'Ocean Rally: sea friends bring Vietnamese coffee to wake Gem up'; say(true); }
+        else qr(btn);
         // start the growth from the clicked treasure's centre
         var dx = (r.left + r.width / 2) - window.innerWidth / 2, dy = (r.top + r.height / 2) - window.innerHeight / 2;
         big.style.transition = 'none';
@@ -796,7 +812,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       Array.prototype.forEach.call(document.querySelectorAll('.treasure'), function (b) {
         b.addEventListener('click', function () { open(b); });
       });
-      reveal.addEventListener('click', close);
+      reveal.addEventListener('click', function () { if (rally && current) qr(current); else close(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     })();
   </script>
