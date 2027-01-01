@@ -377,7 +377,7 @@
     @keyframes gemFlicker { 0%, 100% { filter: brightness(1) saturate(1); } 30% { filter: brightness(1.25) saturate(1.1); } 55% { filter: brightness(.95); } 75% { filter: brightness(1.35) saturate(1.15); } }
     .gem-shine .gem3d { position: absolute; left: -6%; top: -6%; width: 112%; height: 112%; }
     .side-spin-box { display: block; position: relative; width: clamp(52px, 8vw, 92px); aspect-ratio: 1; transition: opacity .15s; }
-    .side-spin-box canvas { position: absolute; inset: -9.5%; width: 119%; height: 119%; }   /* Daddy 12/30: diamond 15% smaller, its place and name stay */
+    .side-spin-box canvas { position: absolute; inset: -2.4%; width: 104.8%; height: 104.8%; }   /* Daddy 12/30: 15% smaller; 1/1/2027: 12% smaller again, its place and name stay */
     .treasure.is-open .side-spin-box { opacity: 0; }
     @media (max-width: 560px) {
       h1 { font-size: 1.7rem; }
@@ -487,9 +487,9 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     @keyframes rally4{0%{opacity:0}4%,25%{opacity:1}29%,100%{opacity:0}}
     @media (prefers-reduced-motion:reduce){.rally4 img{animation:none}}
     @keyframes rally3{0%{opacity:0}5%,33%{opacity:1}38%,100%{opacity:0}}
-    .t-diamond,.t-scroll{position:relative}.t-diamond .hint,.t-scroll .hint{visibility:hidden}.deskpet-tag{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);padding:2px 11px;border-radius:12px;background:#ffd98a;color:#3a2107;font-weight:700;font-size:13px;line-height:1.5;letter-spacing:.02em;white-space:nowrap;box-sizing:border-box;min-width:150px;text-align:center}   /* Daddy 1/1/2027: both names the same size */
-    @media (max-width:640px){.deskpet-tag{bottom:auto;top:calc(100% + 2px);left:auto;right:-14px;transform:none;font-size:10.5px;padding:2px 8px;min-width:120px}.t-scroll .deskpet-tag{right:auto;left:-14px}}@media (min-width:641px){.tag.from27::before{content:"\00a0\2022\00a0"}}
-    .deskpet{margin:0 0 14px}.deskpet-h.deskpet-h{font-size:clamp(26px,3.2vw,33px);margin-bottom:4px;line-height:1.15;font-weight:800;letter-spacing:-.01em;color:#ffd98a}.deskpet span{display:block;margin-top:3px;color:#dff6fb;font-size:15px}
+    /* Daddy 1/1/2027 13:05: both names small and plain, same size, more room for Gem and the turtle */
+    @media (min-width:641px){.tag.from27::before{content:"\00a0\2022\00a0"}}
+    .deskpet{margin:0 0 14px}.deskpet span{display:block;margin-top:3px;color:#dff6fb;font-size:15px}
     @media (prefers-reduced-motion:reduce){.rally3 img{animation:none}}
   </style>
 </head>
@@ -533,7 +533,6 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       <button class="treasure t-side t-scroll" type="button" data-big="scroll_open.png?v=qr9" data-alt="OceanGemMath QR code" aria-label="Show the OceanGemMath QR code">
         <span class="scroll-wrap"><img src="scroll_closed.png" alt="" /><canvas class="bow-spark" aria-hidden="true"></canvas></span>
         <span class="hint" data-vi="OceanGemMath">OceanGemMath</span>
-        <span class="deskpet-tag" aria-hidden="true">OceanGemMath</span>
       </button>
       <button class="treasure t-logo" type="button" data-big="center_qr.png?v=qr5" data-alt="OceanGemHomePage QR code to open theoceanshiddengem.com on your phone" aria-label="Show the OceanGemHomePage QR code">
         <span class="logo-wrap"><img src="logo.png?v=vn3" alt="The Ocean's Hidden Gem logo: glowing jellyfish over the map of Vietnam" /><canvas class="logo-spark" aria-hidden="true"></canvas></span>
@@ -541,7 +540,6 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       <button class="treasure t-side t-diamond" type="button" data-big="diamond_qr.png?v=qr5" data-alt="OceanGemDeskPet QR code inside Gem's pearl shell" aria-label="Show the OceanGemDeskPet QR code">
         <span class="side-spin-box"><canvas id="sideSpin"></canvas></span>
         <span class="hint" data-vi="OceanGemDeskPet">OceanGemDeskPet</span>
-        <span class="deskpet-tag" aria-hidden="true">OceanGemDeskPet</span>
       </button>
     </div>
     <p class="motto-line"><span data-vi="<span class='ocean-motto'>Đến với Gem bằng nụ cười, ra về với cả ký ức ...</span> <span class='motto-end'><span class='note'>🎶</span><span class='m2'>của biển</span></span>"><span class='ocean-motto'>Come to Gem with a smile, go home with a memory ...</span> <span class='motto-end'><span class='note'>🎶</span><span class='m2'>of the Ocean</span></span></span><span class="motto-sea" aria-hidden="true"><span class="sea" id="mottoGem">🪼</span><span class="sea s">🐚</span><span class="sea w">🌊</span><i>...</i></span></p>
@@ -572,7 +570,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
         <div class="card">
           <div>
             <span class="tag">Web app &bull; iPhone, iPad, Android, PC &amp; Mac</span>
-            <h3 class="deskpet-h">OceanGemMath</h3>
+            <h3>OceanGemMath</h3>
             <figure class="rally" style="margin:4px 0 14px"><img src="gem_sleep_bed.webp" alt="Gem asleep in a little sea bed, dreaming of Vietnamese egg coffee" loading="lazy" width="1200" height="633" /><figcaption><span data-vi="Suỵt&hellip; Gem đang ngủ, mơ ly cà phê trứng 💤">Shh&hellip; Gem is napping, dreaming of egg coffee 💤</span><br><a href="#deskpet" style="color:#ffe9b8" data-vi="Ba mẹ ơi: cà phê của Gem ở OceanGemDeskPet ☕">Grown-ups: Gem&rsquo;s coffee is at OceanGemDeskPet ☕</a></figcaption></figure>
             <p data-vi="Ứng dụng học toán yên bình, không quảng cáo dành cho các bé. Bài học toán cốt lõi miễn phí mãi mãi; có thêm gói tùy chọn $19.99/năm, không tự gia hạn, để mở khóa các rạn san hô dưới biển sâu.">
               A peaceful, ad-free math learning experience for children. Core learning lessons are 100% free forever, with an optional $19.99/year non-renewing pass to unlock deep-sea coral reef habitats.
@@ -591,7 +589,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
         <div class="card" id="deskpet" style="scroll-margin-top:90px">
           <div>
             <span class="tag" data-vi="Windows PC &bull; Mac sắp có">Windows PC &bull; Mac coming soon</span><span class="tag from27" hidden data-vi="iPad &bull; Điện thoại: miễn phí">iPad &bull; Phone: free</span>
-            <h3 class="deskpet-h">OceanGemDeskPet</h3>
+            <h3>OceanGemDeskPet</h3>
             <figure class="rally" style="margin:4px 0 14px"><img src="gem_awake.webp" alt="Gem wide awake after her coffee, leaning on a computer screen" loading="lazy" width="1200" height="877" /><figcaption><span data-vi="Uống cà phê xong, Gem tỉnh rồi! ☕">After her coffee, Gem is wide awake! ☕</span></figcaption></figure>
             <p class="deskpet"><span data-vi="<strong>WAKE GEM UP!</strong> Bé sứa cưng mang biển lên màn hình PC của bạn."><strong>WAKE GEM UP!</strong> Bring the ocean to your PC screen.</span></p>
             <p data-vi="Người bạn nhỏ trên màn hình máy tính, giúp bạn tập trung, dịu mắt và thư thái mỗi ngày, không làm phiền bằng thông báo.">
@@ -910,8 +908,8 @@ header { margin-top: 62px; border-bottom-color: transparent; }
   // Daddy 12/22 20:52-20:56: the little diamond turns round slowly on the spot (~12 s), logo colours, soft facet lines, sparkle
   (function(){
     const cv = document.getElementById('sideSpin'); if (!cv) return;
-    // Daddy 12/30: the logo diamond is as wide as the basket boat (thung chai), never wider
-    const asBasket = () => { const b = window.__basket; if (!b) return; const w = Math.max(44, Math.min(103, Math.round(b[2] * 1.41))); cv.style.inset = 'auto'; cv.style.width = cv.style.height = w + 'px'; cv.style.left = cv.style.top = 'calc(50% - ' + w / 2 + 'px)'; };
+    // Daddy 12/30: the logo diamond is as wide as the basket boat (thung chai), never wider; 1/1/2027: 12% smaller
+    const asBasket = () => { const b = window.__basket; if (!b) return; const w = Math.max(40, Math.min(90, Math.round(b[2] * 1.23))); cv.style.inset = 'auto'; cv.style.width = cv.style.height = w + 'px'; cv.style.left = cv.style.top = 'calc(50% - ' + w / 2 + 'px)'; };
     window.addEventListener('basket', asBasket); asBasket();
     const ctx = cv.getContext('2d'), FW = 300, FH = 215, gem = new Image();
     const STARS = [[.30, .17, .8], [.55, .09, .7], [.73, .23, 1.05], [.15, .40, .85], [.42, .37, 1.15], [.62, .45, .8], [.86, .41, .9], [.35, .63, .8], [.57, .70, 1], [.50, .87, .6]], SPH = STARS.map(() => [Math.random() * 6.28, 0.5 + Math.random() * 0.9]);
