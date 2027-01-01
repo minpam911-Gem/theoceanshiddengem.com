@@ -150,14 +150,22 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
   function puff(x, y, r, vx, vy) { if (bub.length < 240) bub.push({ x: x, y: y, r: r, vx: vx, vy: vy, t: 0, l: rnd(3.2, 6.2), p: R() * 6.28 }); }
   // Daddy 12/31 14:52: the friends of the sea never bump into each other - she looks ahead along her way, sees where the turtle will be, and swims a soft curve around her
   var ovT = 0, ovW = 0;
-  function gap(a, T, v) { var b = 1e9, k, q, e; for (k = 0; k <= 9; k += 1) { q = k * 1.4; e = Math.hypot((S.x + Math.sin(a) * v * q - T.x - T.vx * q) * 0.86, S.y - Math.cos(a) * v * q - T.y - T.vy * q); if (e < b) b = e; } return b; }
+  // Daddy 1/1/2027 14:52: she and the turtle still bumped. She now swims her next 14 seconds in her head, the way she can really turn and with her whole tail behind her, past everybody in the water
+  function friends() { return [window.TURTLE_SEA, window.BOAT_SEA].filter(function (o) { return o && o.on; }); }
+  function gap(off, want, F, v) {
+    var b = 1e9, a = S.a, hx = [S.x], hy = [S.y], q, j, f, h, st = 0.9, lag = Math.max(1, Math.round(L * 0.30 / (v * st)));
+    for (q = 1; q <= 16; q++) { var e = Math.atan2(Math.sin(want + off - a), Math.cos(want + off - a)); a += Math.max(-0.24, Math.min(0.24, e * 0.4)) * st; hx.push(hx[q - 1] + Math.sin(a) * v * st); hy.push(Math.max(L * 0.24, Math.min(H - L * 0.24, hy[q - 1] - Math.cos(a) * v * st)));
+      for (j = 0; j < 4; j++) { var z = q - j * lag, px, py, m; if (z >= 0) { px = hx[z]; py = hy[z]; } else { m = Math.min(1, -z * v * st / (L * 0.9)); px = S.x + (tip.x - S.x) * m; py = S.y + (tip.y - S.y) * m; }
+        for (f = 0; f < F.length; f++) { var T = F[f], ox = T.x + T.vx * q * st, oy = T.y + T.vy * q * st, c = T.half || T.L * 0.36; for (h = -1; h < 2; h++) { var d = Math.hypot(px - ox - h * c, py - oy) - T.L * (T.rad || 0.20) - L * (0.25 - 0.045 * j) - L * 0.10; d += q * L * 0.004; if (d < b) b = d; } } } }
+    return b;
+  }
   function around(t, dt, want) {
-    var T = window.TURTLE_SEA; if (t > ovT) {
-      ovT = t + 0.25; var w0 = 0;
-      if (T && T.on) { var safe = L * 0.52 + T.L * 0.66, v = Math.max(L * 0.10, S.v), best = gap(want, T, v); if (best < safe) for (var i = 1; i <= 8; i++) for (var z = 0; z < 2; z++) { var o = i * 0.32 * ((z ? -1 : 1) * (ovW < 0 ? -1 : 1)), g = gap(want + o, T, v); if (g > best + 1) { best = g; w0 = o; } if (g >= safe) { w0 = o; i = 9; break; } } }
+    if (t > ovT) {
+      ovT = t + 0.3; var w0 = 0, F = friends().filter(function (T) { return Math.hypot(T.x - S.x, T.y - S.y) < L * 4.2; });
+      if (F.length) { var v = Math.max(L * 0.10, S.v), best = gap(0, want, F, v); if (best < 0) for (var i = 1; i <= 9; i++) for (var z = 0; z < 2; z++) { var o = i * 0.33 * ((z ? -1 : 1) * (ovW < 0 ? -1 : 1)), g = gap(o, want, F, v); if (g > best + 1) { best = g; w0 = o; } if (g >= 0) { w0 = o; i = 10; break; } } }
       ovW = w0;
     }
-    S.ov = (S.ov || 0) + (ovW - (S.ov || 0)) * Math.min(1, dt * 1.6); return S.ov;
+    S.ov = (S.ov || 0) + (ovW - (S.ov || 0)) * Math.min(1, dt * 1.8); return S.ov;
   }
   function swim(t, dt) {
     var n = N, fr = S.f % n, c = C[Math.floor(fr)], dc = Math.max(0, c - c0); c0 = c;
