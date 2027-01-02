@@ -551,6 +551,11 @@ header { margin-top: 62px; border-bottom-color: transparent; }
   /* little wooden plaque with the real number, after Mermaid's drawing */
   .bl-tag { position: absolute; left: 57%; top: 62%; transform: translateX(-50%) rotate(-9deg); display: flex; align-items: center; gap: 3px; padding: 2px 5px; border: 1.6px solid #7d4a22; border-radius: 4px; background: linear-gradient(#e2b583, #cf9a63 48%, #bf8850 52%, #d8a873); box-shadow: 0 1.5px 3px rgba(3,30,45,.45), inset 0 1px 0 rgba(255,240,210,.6); color: #4a2410; font-weight: 800; font-size: 11px; line-height: 1; white-space: nowrap; }
    .bl-tag i { font-style: normal; font-size: .85em; } .bl-tag.none { display: none; }
+  /* the two boats carry only a slim plank, word and number in one line, so nothing behind is hidden */
+  #boatLike .oc, #shareBoat .oc { display: flex; align-items: center; gap: 4px; width: auto; container-type: normal; padding: 2.5px 6px 2.5px 5px; border: 1.4px solid #7d4a22; border-radius: 5px; background: linear-gradient(#f0cd9c, #dcae76 55%, #cf9c62); box-shadow: 0 1.5px 3px rgba(3,30,45,.4), inset 0 1px 0 rgba(255,246,224,.7); }
+  #boatLike .oc img, #shareBoat .oc img { display: none; }
+  #boatLike .oc b, #shareBoat .oc b { position: static; transform: none; font-size: 11px; } #boatLike .oc .bl-tag, #shareBoat .oc .bl-tag { position: static; transform: none; padding: 0; border: 0; background: none; box-shadow: none; color: #4a2410; font-size: 14px; } #boatLike .oc .bl-tag.none, #shareBoat .oc .bl-tag.none { display: none; }
+  #shareBoat .oc { transform: rotate(-3deg); }
   /* computers and tablets: one board beside each coral, left and right; phones keep both under the shell house */
   #houseSigns.reef { display: block; width: 0; height: 0; } #houseSigns.reef[hidden] { display: none; } #houseSigns.reef button { position: absolute; }
   @keyframes signBob { 0%, 100% { transform: translateY(3px) rotate(-2.6deg); } 30% { transform: translateY(-2px) rotate(.6deg); } 55% { transform: translateY(-4px) rotate(2.6deg); } 80% { transform: translateY(1px) rotate(-.4deg); } }
