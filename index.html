@@ -560,9 +560,9 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     window.__boatAt = function (x, y, w) { if (b.hidden) { b.hidden = false; b.style.setProperty('--bs', (w < 50 ? 12 : Math.max(13, Math.min(17, w * .2))) + 'px'); } b.style.transform = 'translate(' + (x - b.offsetWidth / 2).toFixed(1) + 'px,' + (y - b.offsetHeight + w * .04).toFixed(1) + 'px)'; };
     window.__houseSigns = 56;
     window.__houseAt = function (x, y, s) { window.__houseXY = [x, y, s]; hs.hidden = false; var w = hs.offsetWidth, W = document.documentElement.clientWidth; hs.style.left = Math.max(4, Math.min(W - w - 4, x + s / 2 - w / 2)) + 'px'; hs.style.top = (y + s + 2) + 'px'; };
-    var SQUID = new Image(); SQUID.alt = 'Thank You! God Bless America!'; SQUID.width = 640; SQUID.height = 578; window.addEventListener('load', function () { setTimeout(function () { SQUID.src = 'thanks_squid.webp'; }, 1500); });
+    var SQUID = new Image(); SQUID.alt = 'Thank You! God Bless America!'; SQUID.width = 640; SQUID.height = 578; window.addEventListener('load', function () { setTimeout(function () { SQUID.src = 'thanks_squid.webp?v=2'; }, 1500); });
     function thanks(e, words, squid) {
-      T.classList.toggle('pic', !!squid); if (squid) { if (!SQUID.src) SQUID.src = 'thanks_squid.webp'; T.textContent = ''; T.appendChild(SQUID); } else T.textContent = words; var q = e.getBoundingClientRect(), W = document.documentElement.clientWidth, H = window.innerHeight;
+      T.classList.toggle('pic', !!squid); if (squid) { if (!SQUID.src) SQUID.src = 'thanks_squid.webp?v=2'; T.textContent = ''; T.appendChild(SQUID); } else T.textContent = words; var q = e.getBoundingClientRect(), W = document.documentElement.clientWidth, H = window.innerHeight;
       T.style.left = Math.max(12, Math.min(W - T.offsetWidth - 12, q.left + q.width / 2 - T.offsetWidth / 2)) + 'px';
       T.style.top = (q.top > H / 2 ? (e === b ? q.top : hs.getBoundingClientRect().top - (window.__houseXY || [0, 0, 80])[2]) - T.offsetHeight - 14 : q.bottom + 34) + 'px';
       T.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { T.classList.remove('on'); }, 4500);
