@@ -551,6 +551,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
   /* little wooden plaque with the real number, after Mermaid's drawing */
   .bl-tag { position: absolute; left: 57%; top: 62%; transform: translateX(-50%) rotate(-9deg); display: flex; align-items: center; gap: 3px; padding: 2px 5px; border: 1.6px solid #7d4a22; border-radius: 4px; background: linear-gradient(#e2b583, #cf9a63 48%, #bf8850 52%, #d8a873); box-shadow: 0 1.5px 3px rgba(3,30,45,.45), inset 0 1px 0 rgba(255,240,210,.6); color: #4a2410; font-weight: 800; font-size: 11px; line-height: 1; white-space: nowrap; }
    .bl-tag i { font-style: normal; font-size: .85em; } .bl-tag.none { display: none; }
+  #houseSigns button, #houseSigns button * { animation: none !important; }   /* the two boards stand still; only a hand moves them */
   /* the two boats carry only a slim plank, word and number in one line, so nothing behind is hidden */
   #boatLike .oc, #shareBoat .oc { display: flex; align-items: center; gap: 4px; width: auto; container-type: normal; padding: 2.5px 6px 2.5px 5px; border: 1.4px solid #7d4a22; border-radius: 5px; background: linear-gradient(#f0cd9c, #dcae76 55%, #cf9c62); box-shadow: 0 1.5px 3px rgba(3,30,45,.4), inset 0 1px 0 rgba(255,246,224,.7); }
   #boatLike .oc img, #shareBoat .oc img { display: none; }
@@ -581,12 +582,13 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     window.__shareAt = function (x, y, t) { var e = el.share; e.hidden = false; e.style.transform = 'translate(' + (x - e.offsetWidth / 2).toFixed(1) + 'px,' + (y - e.offsetHeight + 24 + 2.2 * Math.sin(t * 1.3)).toFixed(1) + 'px) rotate(' + (4.5 * Math.sin(t * .9)).toFixed(2) + 'deg)'; };
 function room() { window.__houseSigns = document.documentElement.clientWidth < 600 ? 53 : 0; } room(); window.addEventListener('resize', room);
     window.__houseAt = function (x, y, s) {
-      window.__houseXY = [x, y, s]; var W = document.documentElement.clientWidth, reef = W >= 600; hs.hidden = false; hs.classList.toggle('reef', reef);
+      window.__houseXY = [x, y, s]; var W = document.documentElement.clientWidth, reef = W >= 600, key = W + 'x' + window.innerHeight; if (key === set) return; set = key;      // placed once per screen size, then only a hand moves them
+      hs.hidden = false; hs.classList.toggle('reef', reef);
       if (reef) { hs.style.left = hs.style.top = '0px'; clearTimeout(rt); rt = setTimeout(byCorals, 60); return; }
       el.sub.style.left = el.sub.style.top = el.follow.style.left = el.follow.style.top = '';
       var w = hs.offsetWidth; hs.style.left = Math.max(4, Math.min(W - w - 4, x + s / 2 - w / 2)) + 'px'; hs.style.top = (y + s + 2) + 'px'; if (window.__placeBoards) window.__placeBoards();
     };
-    var rt, rn = 0;
+    var rt, rn = 0, set = '';
     function byCorals() {
       var A = document.querySelector('.gv3-toy img[src*="coral2."]'), B = document.querySelector('.gv3-toy img[src*="coral."]'), W = document.documentElement.clientWidth, H = window.innerHeight, q = window.__houseXY;
       if (!A || !B || !A.getBoundingClientRect().height || !B.getBoundingClientRect().height) { if (rn++ < 60) rt = setTimeout(byCorals, 250); return; }
