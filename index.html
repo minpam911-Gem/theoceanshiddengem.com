@@ -549,14 +549,16 @@ header { margin-top: 62px; border-bottom-color: transparent; }
   // Like on the basket boat, Subscribe and Follow under Gem's shell house. Each number is the real count of taps from TAP_API
   // (GET, or POST ?k=like|sub|follow, both answer {"like":1,"sub":2,"follow":3}). With no counter there is no number: it is never invented. One tap per device is counted.
   (function () {
-    var TAP_API = window.__tapApi || '';
+    var TAP_API = window.__tapApi || 'https://script.google.com/macros/s/AKfycbxWUOjHHUV96zE2g9N3KJicNR_CNbdbVjT6ax3A9EkksPsIMHIGfggANDfZjhJZ0LKz/exec';
     var GO = { sub: 'https://www.youtube.com/@THEOCEANSHIDDENGEMOfficial?sub_confirmation=1', follow: 'https://www.instagram.com/theoceanshiddengem.official/' };
     var b = document.getElementById('boatLike'), hs = document.getElementById('houseSigns'), T = document.getElementById('boatThx'), tt, total = null, mine = {};
     var el = { like: b, sub: hs.children[0], follow: hs.children[1] };
     function num(k) { return el[k].querySelector('.bl-n'); }
-    Object.keys(el).forEach(function (k) { try { mine[k] = localStorage.getItem('ohg_tap_' + k) === '1'; } catch (e) {} });
-    function paint() { Object.keys(el).forEach(function (k) { num(k).textContent = total ? Number(total[k] || 0).toLocaleString('en-US') : k === 'like' ? 'Like' : ''; }); if (window.__houseXY) window.__houseAt.apply(null, window.__houseXY); }
-    function ask(m, k) { return fetch(TAP_API + (k ? '?k=' + k : ''), { method: m, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { if (d && typeof d.like === 'number') { total = d; paint(); } }); }
+    Object.keys(el).forEach(function (k) { try { mine[k] = localStorage.getItem('ohg_tap_' + k); } catch (e) {} });
+    function paint() { Object.keys(el).forEach(function (k) { var n = total && total[k] > 0 ? Number(total[k]).toLocaleString('en-US') : ''; num(k).textContent = k === 'like' ? n || 'Like' : n && '👆' + n; if (n) el[k].title = n + (total[k] === 1 ? ' visitor' : ' visitors') + ' tapped this'; }); if (window.__houseXY) window.__houseAt.apply(null, window.__houseXY); }
+    function ask(m, k) { return fetch(TAP_API + (k ? '?k=' + k : ''), { method: m, keepalive: m === 'POST', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { if (d && typeof d.like === 'number') { var old = total || {}; total = {}; Object.keys(el).forEach(function (q) { total[q] = Math.max(d[q] || 0, old[q] || 0); }); paint(); } else throw 0; }); }
+    // a tap is kept as 'p' (pending) until the counter has answered, and sent again on the next visit, so a shown number never falls back
+    function send(k) { return ask('POST', k).then(function () { mine[k] = '1'; try { localStorage.setItem('ohg_tap_' + k, '1'); } catch (x) {} }); }
     window.__boatAt = function (x, y, w) { if (b.hidden) { b.hidden = false; b.style.setProperty('--bs', (w < 50 ? 12 : Math.max(13, Math.min(17, w * .2))) + 'px'); } b.style.transform = 'translate(' + (x - b.offsetWidth / 2).toFixed(1) + 'px,' + (y - b.offsetHeight + w * .04).toFixed(1) + 'px)'; };
     window.__houseSigns = 56;
     window.__houseAt = function (x, y, s) { window.__houseXY = [x, y, s]; hs.hidden = false; var w = hs.offsetWidth, W = document.documentElement.clientWidth; hs.style.left = Math.max(4, Math.min(W - w - 4, x + s / 2 - w / 2)) + 'px'; hs.style.top = (y + s + 2) + 'px'; };
@@ -571,14 +573,14 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       var e = el[k]; e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop');
       thanks(e, k === 'like' ? 'Thank You! God Bless You. See You Again! 💙🌊' : 'Thank You! God Bless America!', k !== 'like');
       if (!mine[k]) {
-        mine[k] = true; try { localStorage.setItem('ohg_tap_' + k, '1'); } catch (x) {}
+        mine[k] = 'p'; try { localStorage.setItem('ohg_tap_' + k, 'p'); } catch (x) {}
         var p = document.createElement('span'); p.className = 'bl-plus'; p.textContent = '+1'; e.appendChild(p); setTimeout(function () { p.remove(); }, 1400);
-        if (total) { total[k] = (total[k] || 0) + 1; paint(); } if (TAP_API) ask('POST', k).catch(function () {});
+        if (total) { total[k] = (total[k] || 0) + 1; paint(); } if (TAP_API) send(k).catch(function () {});
       }
       if (GO[k]) setTimeout(function () { var w = window.open(GO[k], '_blank'); if (w) w.opener = null; else location.href = GO[k]; }, 2600);
     }
     Object.keys(el).forEach(function (k) { el[k].addEventListener('click', function () { tap(k); }); });
-    paint(); if (TAP_API) ask('GET').catch(function () {});
+    paint(); if (TAP_API) { ask('GET').catch(function () {}); Object.keys(el).forEach(function (k) { if (mine[k] === 'p') send(k).catch(function () {}); }); }
   })();
 </script>
 <div class="sea-lane" aria-hidden="true"><div class="palm"><img src="palm.webp" width="260" height="400" alt=""></div><div class="yacht"><img src="yacht_california.webp?v=3" width="900" height="374" alt=""><canvas></canvas></div></div>
