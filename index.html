@@ -504,7 +504,62 @@ header { margin-top: 62px; border-bottom-color: transparent; }
   </style>
 </head>
 <body>
+  <script>
+    // Opening: the whale tail clip, once per visit; tap or Skip closes it, and it never blocks the page if the clip cannot play
+    (function () {
+      try { if (sessionStorage.getItem('ohg_open')) return; sessionStorage.setItem('ohg_open', '1'); } catch (e) {}
+      if (location.hash) return;
+      var still = matchMedia('(prefers-reduced-motion: reduce)').matches, d = document.createElement('div'), gone = false;
+      d.id = 'whaleOpen';
+      d.innerHTML = '<style>#whaleOpen{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(#f3dcb4,#7f9da0 32%,#1d5a62 58%,#0a1f2c);overflow:hidden;cursor:pointer;transition:opacity .9s}#whaleOpen.bye{opacity:0;pointer-events:none}#whaleOpen video,#whaleOpen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}@media(max-aspect-ratio:1/1){#whaleOpen video,#whaleOpen img{top:17%;bottom:auto;height:66%;-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 82%,transparent)}}#whaleOpen button{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));min-width:48px;height:46px;padding:0 16px;border:0;border-radius:23px;background:rgba(4,40,58,.6);color:#fff;font:600 1rem sans-serif;cursor:pointer}</style>' + (still ? '<img src="clips/whale_end.jpg" alt="">' : '<video src="clips/whale_open.mp4" poster="clips/whale_open.jpg" playsinline preload="auto"></video><button type="button" id="woSnd" style="left:20px" hidden></button>') + '<button type="button" data-skip style="right:20px">Skip \u203A</button>';
+      document.body.insertBefore(d, document.body.firstChild);
+      function close() { if (gone) return; gone = true; d.classList.add('bye'); if (v) { var n = setInterval(function () { v.volume = Math.max(0, v.volume - .12); if (!v.volume) clearInterval(n); }, 90); } setTimeout(function () { d.remove(); }, 950); }
+      d.addEventListener('click', function (e) { if (v && v.muted && !e.target.hasAttribute('data-skip')) { v.muted = false; snd.hidden = true; v.currentTime = 0; v.play(); } else close(); });
+      var v = d.querySelector('video');
+      if (!v) { setTimeout(close, 2200); return; }
+      // sound first; browsers that refuse sound before a tap get the silent clip and a button: one tap replays it with the waves
+      var snd = document.getElementById('woSnd'), vi = false; try { vi = (localStorage.getItem('ohg_lang') || navigator.language || '').toLowerCase().indexOf('vi') === 0; } catch (e) {}
+      snd.textContent = '\uD83D\uDD0A ' + (vi ? 'Chạm để nghe sóng' : 'Tap to hear the waves');
+      var q = v.play(); if (q) q.catch(function () { if (gone) return; v.muted = true; snd.hidden = false; var q2 = v.play(); if (q2) q2.catch(close); });
+      v.addEventListener('timeupdate', function () { if (v.currentTime > 4.5) close(); });
+      v.addEventListener('ended', close); v.addEventListener('error', close);
+      setTimeout(function () { if (v.currentTime < 0.1) close(); }, 4000); setTimeout(close, 16000);
+    })();
+  </script>
 <canvas class="shore" aria-hidden="true"></canvas>
+<button type="button" id="boatLike" aria-label="Like Gem" hidden><span class="bl-th">👍</span><span class="bl-n" id="boatN">Like</span></button><div id="boatThx" role="status" aria-live="polite"></div>
+<style>
+  #boatLike { position: absolute; left: 0; top: 0; z-index: 5; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border: 1px solid rgba(255,233,184,.85); border-radius: 14px; background: linear-gradient(#8a5a2b, #5f3a18); color: #fff3d6; font: 700 14px/1 inherit; font-family: inherit; box-shadow: 0 2px 7px rgba(3,30,45,.45); cursor: pointer; white-space: nowrap; will-change: transform; }
+  #boatLike[hidden] { display: none; } #boatLike::after { content: ""; position: absolute; inset: -9px -6px; }
+  #boatLike .bl-n { display: inline-block; font-variant-numeric: tabular-nums; } #boatLike.hop .bl-n { animation: blHop .75s cubic-bezier(.3,1.6,.5,1); } #boatLike.hop .bl-th { animation: blHop .55s ease-out; }
+  @keyframes blHop { 0% { transform: none; } 35% { transform: translateY(-15px) scale(1.55); color: #ffe27a; } 70% { transform: translateY(2px) scale(.94); } 100% { transform: none; } }
+  #boatThx { position: absolute; left: 0; top: 0; z-index: 6; width: max-content; max-width: min(300px, calc(100vw - 24px)); padding: 11px 16px; border-radius: 18px; background: rgba(255,250,236,.97); color: #0b4a5e; font-weight: 700; font-size: 1rem; line-height: 1.35; text-align: center; box-shadow: 0 6px 20px rgba(3,30,45,.4); opacity: 0; scale: .8; pointer-events: none; transition: opacity .3s, scale .35s cubic-bezier(.3,1.6,.5,1); } #boatThx.on { opacity: 1; scale: 1; }
+  .bl-plus { position: absolute; left: 50%; top: -6px; font-size: 17px; color: #fff; text-shadow: 0 1px 5px #033; pointer-events: none; animation: blUp 1.3s ease-out forwards; } @keyframes blUp { to { opacity: 0; transform: translate(-50%, -46px); } }
+</style>
+<script>
+  // Like button on the basket boat. The number is the real total from LIKE_API (GET and POST both answer {"n": 12}); with no counter it says Like and never invents a number. One like per device.
+  (function () {
+    var LIKE_API = window.__likeApi || '', b = document.getElementById('boatLike'), N = document.getElementById('boatN'), total = null, mine = false;
+    try { mine = localStorage.getItem('ohg_liked') === '1'; } catch (e) {}
+    function paint() { N.textContent = total === null ? (mine ? '💙' : 'Like') : total.toLocaleString('en-US'); }
+    function ask(m) { return fetch(LIKE_API, { method: m, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { if (typeof d.n === 'number') { total = d.n; paint(); } }); }
+    window.__boatAt = function (x, y, w) { b.hidden = false; b.style.transform = 'translate(' + (x - b.offsetWidth / 2).toFixed(1) + 'px,' + (y + w * (w < 50 ? .36 : .2)).toFixed(1) + 'px)'; };
+    window.__gemLike = function () {
+      b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
+      if (mine) return; mine = true; try { localStorage.setItem('ohg_liked', '1'); } catch (e) {}
+      var p = document.createElement('span'); p.className = 'bl-plus'; p.textContent = '+1'; b.appendChild(p); setTimeout(function () { p.remove(); }, 1400);
+      if (total !== null) total++; paint();
+      if (LIKE_API) ask('POST').catch(function () {});
+    };
+    var T = document.getElementById('boatThx'), tt;
+    b.addEventListener('click', function () {
+      window.__gemLike(); T.textContent = 'Thank You! God Bless You. See You Again! 💙🌊';
+      var q = b.getBoundingClientRect(), W = document.documentElement.clientWidth;
+      T.style.left = Math.max(12, Math.min(W - T.offsetWidth - 12, q.left + q.width / 2 - T.offsetWidth / 2)) + 'px'; T.style.top = (q.bottom + window.scrollY + 12) + 'px';
+      T.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { T.classList.remove('on'); }, 4500);
+    }); paint(); if (LIKE_API) ask('GET').catch(function () {});
+  })();
+</script>
 <div class="sea-lane" aria-hidden="true"><div class="palm"><img src="palm.webp" width="260" height="400" alt=""></div><div class="yacht"><img src="yacht_california.webp?v=3" width="900" height="374" alt=""><canvas></canvas></div></div>
   <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">&#9776;</button>
   <div class="menu-shade" id="menuShade"></div>
@@ -760,6 +815,54 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       <div class="lessons-cta"><a class="alt" href="https://minpam911-gem.github.io/FirstHiddenOceanGem/" data-vi="Nghe Gem đọc bảng tính trong OceanGemMath (bấm 📖)">Hear Gem read the tables in OceanGemMath (tap 📖)</a></div>
     </section>
 
+    <section id="farewell">
+      <style>
+        #farewell { text-align: center; position: relative; padding-bottom: 34px; }
+        .bye-words { margin: 0 auto 22px; font-style: italic; font-size: clamp(1.15rem, 4.6vw, 1.6rem); line-height: 1.65; color: #e8faff; }
+        .bye-words span { display: block; } .bye-words i { font-style: normal; }
+        .bye-gift { background: none; border: 0; padding: 6px 8px; font: inherit; font-style: normal; cursor: pointer; animation: byeBob 3.2s ease-in-out infinite; }
+        .bye-stage { position: relative; max-width: 860px; margin: 0 auto 22px; aspect-ratio: 16/9; border-radius: 22px; overflow: hidden; background: #0b2a38; }
+        .bye-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .bye-stage .bye-words { position: absolute; inset: 0 0 auto; margin: 0; padding: 4% 8px 9%; font-weight: 600; line-height: 1.5; color: #fff; text-shadow: 0 2px 10px rgba(3,30,45,.95), 0 0 3px rgba(3,30,45,.9); background: linear-gradient(rgba(4,40,58,.62), rgba(4,40,58,.45) 65%, transparent); }
+        .bye-stage .bye-gift { padding: 0 8px; line-height: 1.2; }
+        @media (max-width: 600px) { .bye-stage { aspect-ratio: 1/1; } }
+        .bye-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+        .bye-btns button { flex: 0 1 190px; min-width: 150px; min-height: 92px; padding: 12px 10px; border-radius: 20px; border: 1px solid rgba(196,236,246,.35); background: rgba(20,80,105,.45); color: #e8faff; font-family: inherit; font-weight: 600; font-size: 1.08rem; line-height: 1.3; cursor: pointer; transition: transform .2s, background .2s; }
+        .bye-btns button:hover { background: rgba(40,120,150,.55); transform: translateY(-2px); } .bye-btns button:active { transform: scale(.96); }
+        .bye-btns b { display: block; font-size: 1.9rem; line-height: 1.25; }
+        .bye-pop { min-height: 3.2em; margin: 20px auto 0; max-width: 420px; font-size: 1.1rem; font-weight: 600; color: #f4e2a8; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s; }
+        .bye-pop.on { opacity: 1; transform: none; }
+        .bye-fly { position: absolute; pointer-events: none; font-size: 1.3rem; animation: byeUp 1.9s ease-out forwards; }
+        @keyframes byeUp { from { opacity: 1; transform: translate(0,0); } to { opacity: 0; transform: translate(var(--x), -170px); } }
+        @keyframes byeBob { 50% { transform: translateY(-4px) rotate(5deg); } }
+        @media (max-width: 480px) { .bye-btns button { flex: 1 1 100%; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 12px; } .bye-btns b { font-size: 1.6rem; } }
+        @media (prefers-reduced-motion: reduce) { .bye-gift, .bye-fly { animation: none; } .bye-fly { display: none; } }
+      </style>
+      <div class="bye-stage"><img src="clips/whale_end.jpg" alt="A whale tail in front of a breaking turquoise wave" loading="lazy" width="1280" height="720" /><div class="bye-words"><span data-vi="Đến vì biển 🌊">Come for the Ocean 🌊</span><span><span style="display:inline" data-vi="Ở lại vì bất ngờ">Stay for the Surprise</span><button type="button" class="bye-gift" data-bye="gift" aria-label="Surprise">🎁</button></span><span data-vi="Ra về với nụ cười 💙">Leave with a Smile 💙</span></div>
+      </div>
+      <div class="bye-btns">
+        <button type="button" data-bye="like"><b>👍</b><span data-vi="Thích Gem">I Like Gem</span></button>
+        <button type="button" data-bye="follow"><b>🐚</b><span data-vi="Đăng ký &amp;amp; Theo dõi">Subscribe &amp; Follow</span></button>
+        <button type="button" data-bye="coffee"><b>☕</b><span data-vi="Mời Gem ly cà phê">Gem's Coffee</span></button>
+      </div>
+      <p class="bye-pop" id="byePop" role="status" aria-live="polite"></p>
+      <script>
+        (function () {
+          var YOUTUBE = ''; // channel link goes here
+          var box = document.getElementById('farewell'), pop = document.getElementById('byePop'), t, n = 0;
+          var gifts = [['You found a pearl! 🦪✨', 'Bạn tìm được một viên ngọc trai! 🦪✨'], ['Shhh... Gem is dreaming of coffee ☕💤', 'Suỵt... Gem đang mơ thấy cà phê ☕💤'], ['A little wave just said hi! 🌊👋', 'Có con sóng nhỏ vừa chào bạn! 🌊👋']];
+          function show(m) { clearTimeout(t); pop.textContent = m; pop.classList.add('on'); t = setTimeout(function () { pop.classList.remove('on'); }, 5000); }
+          function fly(el, set) { var r = el.getBoundingClientRect(), o = box.getBoundingClientRect(); for (var i = 0; i < 9; i++) { var s = document.createElement('span'); s.className = 'bye-fly'; s.setAttribute('aria-hidden', 'true'); s.textContent = set[i % set.length]; s.style.left = (r.left - o.left + r.width / 2 - 10) + 'px'; s.style.top = (r.top - o.top) + 'px'; s.style.setProperty('--x', (i - 4) * 20 + 'px'); s.style.animationDelay = (i % 3) * 0.12 + 's'; box.appendChild(s); setTimeout(function (e) { e.remove(); }, 2300, s); } }
+          box.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-bye]'); if (!b) return; var k = b.getAttribute('data-bye');
+            if (k === 'like') { if (window.__gemLike) window.__gemLike(); show('Thank You! God Bless You. See You Again! 💙🌊'); fly(b, ['🫧', '💎', '💙']); }
+            if (k === 'follow') { show('Thank You! God Bless America! 🇺🇸🪼'); fly(b, ['🐚', '⭐', '🫧']); if (YOUTUBE) setTimeout(function () { location.href = YOUTUBE; }, 1800); }
+            if (k === 'coffee') { fly(b, ['☕', '🫧']); setTimeout(function () { var d = document.getElementById('deskpet'); if (d) d.scrollIntoView({ behavior: 'smooth' }); else show('☕ → OceanGemDeskPet'); }, 700); }
+            if (k === 'gift') { show(gifts[n++ % 3][document.documentElement.lang === 'vi' ? 1 : 0]); fly(b, ['✨', '🎉', '🫧']); }
+          });
+        })();
+      </script>
+    </section>
     <section id="support">
       <div class="support-box">
         <h2 data-vi="Hỗ trợ &amp;amp; Liên hệ">Support &amp; Inquiries</h2>
@@ -1392,7 +1495,7 @@ void main() {
     requestAnimationFrame(draw); if (!seen || n - last < 32) { return; } if (last && n - last < 400) { slow += n - last > 58 ? 1 : -.25; if (slow < 0) slow = 0; if (slow > 45 && Q > .5) { Q *= .72; slow = 0; dirty = true; } } last = n;   // a slow machine gets fewer pixels, not a jerky sea
     var t = n / 1000 % 4000, m = c.offsetWidth < 600; if (dirty || c.offsetWidth !== W) size();
     g.uniform1f(L.t, t); g.uniform1f(L.V, Math.max(620, Math.min(900, window.innerHeight)));
-    if (drift) { var u = .5 + .5 * Math.sin(t * .155 - .3) + .035 * Math.sin(t * .47), X = drift.l + (drift.r - drift.l) * u, cy = 0, e; for (e = -2; e <= 2; e++) cy += coast(X + e * drift.w * .16) / 5; var c1 = 0; for (e = -2; e <= 2; e++) c1 += coast(drift.x + e * drift.w * .16) / 5; g.uniform2f(L.M, X - drift.x, cy - c1); }      // follows the water's edge, about 40 s there and back
+    if (drift) { var u = .5 + .5 * Math.sin(t * .155 - .3) + .035 * Math.sin(t * .47), X = drift.l + (drift.r - drift.l) * u, cy = 0, e; for (e = -2; e <= 2; e++) cy += coast(X + e * drift.w * .16) / 5; var c1 = 0; for (e = -2; e <= 2; e++) c1 += coast(drift.x + e * drift.w * .16) / 5; g.uniform2f(L.M, X - drift.x, cy - c1); if (window.__boatAt) window.__boatAt(X, drift.y + cy - c1, drift.w); }      // follows the water's edge, about 40 s there and back
     g.drawArrays(g.TRIANGLES, 0, 3);
   }
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }).observe(c);
