@@ -73,7 +73,7 @@ window.GEM_V3_TABLE=[0.614,0.568,0.509,0.444,0.377,0.306,0.241,0.179,0.136,0.133
   var gl = gem.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!gl) return;
 
-  function house(x, y) { HX = Math.max(0, Math.min(W - HS, x)); HY = Math.max(0, Math.min(H - HS, y)); home = { x: HX + HS * 0.43, y: HY + HS * 0.475 }; [back, front, btn].forEach(function (e) { e.style.left = HX + 'px'; e.style.top = HY + 'px'; }); }
+  function house(x, y) { HX = Math.max(0, Math.min(W - HS, x)); HY = Math.max(0, Math.min(H - HS - (window.__houseSigns || 0), y)); home = { x: HX + HS * 0.43, y: HY + HS * 0.475 }; [back, front, btn].forEach(function (e) { e.style.left = HX + 'px'; e.style.top = HY + 'px'; }); if (window.__houseAt) window.__houseAt(HX, HY, HS); }
   function size() {
     W = document.documentElement.clientWidth || innerWidth; H = innerHeight; dpr = Math.min(2, window.devicePixelRatio || 1);
     L = Math.max(165, Math.min(270, Math.min(H * 0.30, W * 0.50)));          // whole Gem, ears to tail tip
