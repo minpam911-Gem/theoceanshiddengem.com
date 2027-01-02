@@ -511,7 +511,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       if (location.hash) return;
       var d = document.createElement('div'), gone = false;
       d.id = 'whaleOpen';
-      d.innerHTML = '<style>#whaleOpen{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(#f3dcb4,#7f9da0 32%,#1d5a62 58%,#0a1f2c);overflow:hidden;cursor:pointer;transition:opacity .9s}#whaleOpen.bye{opacity:0;pointer-events:none}#whaleOpen video,#whaleOpen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}@media(max-aspect-ratio:1/1){#whaleOpen video,#whaleOpen img{top:17%;bottom:auto;height:66%;-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 82%,transparent)}}#whaleOpen button{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));min-width:48px;height:46px;padding:0 16px;border:0;border-radius:23px;background:rgba(4,40,58,.6);color:#fff;font:600 1rem sans-serif;cursor:pointer}</style>' + ('<video src="clips/whale_open.mp4" poster="clips/whale_open.jpg" playsinline preload="auto"></video><button type="button" id="woSnd" style="left:20px" hidden></button>') + '<button type="button" data-skip style="right:20px">Skip \u203A</button>';
+      d.innerHTML = '<style>#whaleOpen{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(#f3dcb4,#7f9da0 32%,#1d5a62 58%,#0a1f2c);overflow:hidden;cursor:pointer;transition:opacity .9s}#whaleOpen.bye{opacity:0;pointer-events:none}#whaleOpen video,#whaleOpen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}@media(max-aspect-ratio:1/1){#whaleOpen video,#whaleOpen img{top:17%;bottom:auto;height:66%;-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 82%,transparent)}}#whaleOpen button{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));min-width:48px;height:46px;padding:0 16px;border:0;border-radius:23px;background:rgba(4,40,58,.6);color:#fff;font:600 1rem sans-serif;cursor:pointer}</style>' + ('<video src="clips/whale_open.mp4?v=2" poster="clips/whale_open.jpg" playsinline preload="auto"></video><button type="button" id="woSnd" style="left:20px" hidden></button>') + '<button type="button" data-skip style="right:20px">Skip \u203A</button>';
       document.body.insertBefore(d, document.body.firstChild);
       function close() { if (gone) return; gone = true; d.classList.add('bye'); if (v) { var n = setInterval(function () { v.volume = Math.max(0, v.volume - .12); if (!v.volume) clearInterval(n); }, 90); } setTimeout(function () { d.remove(); }, 950); }
       d.addEventListener('click', function (e) { if (v && v.muted && !e.target.hasAttribute('data-skip')) { v.muted = false; snd.hidden = true; v.currentTime = 0; v.play(); } else close(); });
@@ -520,9 +520,9 @@ header { margin-top: 62px; border-bottom-color: transparent; }
       var snd = document.getElementById('woSnd'), vi = false; try { vi = (localStorage.getItem('ohg_lang') || navigator.language || '').toLowerCase().indexOf('vi') === 0; } catch (e) {}
       snd.textContent = '\uD83D\uDD0A ' + (vi ? 'Chạm để nghe sóng' : 'Tap to hear the waves');
       var q = v.play(); if (q) q.catch(function () { if (gone) return; v.muted = true; snd.hidden = false; var q2 = v.play(); if (q2) q2.catch(close); });
-      v.addEventListener('timeupdate', function () { if (v.currentTime > 5.1) close(); });
+      v.addEventListener('timeupdate', function () { if (v.currentTime > 9.3) close(); });
       v.addEventListener('ended', close); v.addEventListener('error', close);
-      setTimeout(function () { if (v.currentTime < 0.1) close(); }, 4000); setTimeout(close, 16000);
+      setTimeout(function () { if (v.currentTime < 0.1) close(); }, 4000); setTimeout(close, 26000);
     })();
   </script>
 <canvas class="shore" aria-hidden="true"></canvas>
