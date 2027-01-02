@@ -492,6 +492,9 @@ header { margin-top: 62px; border-bottom-color: transparent; }
     .rally4{position:relative;max-width:760px;margin:0 auto;aspect-ratio:1212/888;border-radius:24px;overflow:hidden;background:#0c3a4c}.rally4 img{position:absolute;inset:-.6%;width:101.2%;height:101.2%;max-width:none;border-radius:0;object-fit:cover;opacity:0;animation:rally4 24s linear infinite}.rally4 img:nth-child(1){opacity:1}.rally4 img:nth-child(2){animation-delay:6s}.rally4 img:nth-child(3){animation-delay:12s}.rally4 img:nth-child(4){animation-delay:18s}
     @keyframes rally4{0%{opacity:0}4%,25%{opacity:1}29%,100%{opacity:0}}
     @media (prefers-reduced-motion:reduce){.rally4 img{animation:none}}
+    .rally2{position:relative;aspect-ratio:1672/941;border-radius:14px;overflow:hidden}.rally2 img{position:absolute;inset:0;height:100%;border-radius:0}.rally2 img+img{opacity:0;animation:rally2 14s linear infinite}
+    @keyframes rally2{0%,46%{opacity:0}50%,96%{opacity:1}100%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){.rally2 img+img{animation:none}}
     @keyframes rally3{0%{opacity:0}5%,33%{opacity:1}38%,100%{opacity:0}}
     /* Daddy 1/1/2027 13:05: both names small and plain, same size, more room for Gem and the turtle */
     @media (min-width:561px){.t-diamond .hint{position:relative;top:calc((clamp(90px,15vw,175px)*.297 - clamp(52px,8vw,92px))/2)}.t-diamond .side-spin-box{top:-5px}}   /* 13:09: both names on one line */
@@ -622,7 +625,7 @@ header { margin-top: 62px; border-bottom-color: transparent; }
             <p data-vi="Gem đang chọn áo mới! 💙💛 Bộ sưu tập Gem nhiều màu, nhiều dáng để bạn chọn bé mình thương nhất. Các bé đang tập bơi, bơi đẹp rồi mới ra mắt.">
               Gem is trying on new looks! 💙💛 A collection of Gems in many colors and shapes, so you can pick the one you love most. They are still in swim class and will debut once they swim beautifully.
             </p>
-            <figure class="rally" style="margin:18px 0 20px"><img src="rally_all.webp?v=2" alt="International Rally at TMT Coffee Corner: signs from New York, Chicago, Detroit and Los Angeles ask sleeping Gem to wake up" loading="lazy" width="1672" height="941" /><figcaption><b>OceanRally</b> &bull; <span data-vi="Biểu tình quốc tế, vui nhất đại dương!">International, the funniest protest in the sea!</span><br><span data-vi="📍 New York &bull; Chicago &bull; Detroit &bull; Los Angeles &bull; Khắp mạng xã hội">📍 New York &bull; Chicago &bull; Detroit &bull; Los Angeles &bull; All over social media</span></figcaption></figure>
+            <figure class="rally" style="margin:18px 0 20px"><div class="rally2"><img src="rally_all.webp?v=2" alt="International Rally at TMT Coffee Corner: signs from New York, Chicago, Detroit and Los Angeles ask sleeping Gem to wake up" loading="lazy" width="1672" height="941" /><img src="rally_social.webp" alt="International Rally at TMT Coffee Corner: YouTube, TikTok, Facebook, Instagram, X and website signs ask sleeping Gem to wake up" loading="lazy" width="1672" height="941" /></div><figcaption><b>OceanRally</b> &bull; <span data-vi="Biểu tình quốc tế, vui nhất đại dương!">International, the funniest protest in the sea!</span><br><span data-vi="📍 New York &bull; Chicago &bull; Detroit &bull; Los Angeles &bull; Khắp mạng xã hội">📍 New York &bull; Chicago &bull; Detroit &bull; Los Angeles &bull; All over social media</span></figcaption></figure>
           </div>
           <div class="card-links">
             <a href="#support" data-vi="Giữ liên lạc">Stay Connected</a>
